@@ -3,7 +3,7 @@ name: afterbuild
 description: Make a short product promo or launch film from a working app, a local demo or supplied recordings. Plan the story for its audience and brand, record real actions, edit, compose a local score, review and correct the cut. Use for Afterbuild, app demo videos, 產品宣傳影片、自動拍攝、剪輯、分鏡、轉場、配樂與審片。
 ---
 
-# Afterbuild 0.5
+# Afterbuild 0.6
 
 Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source checkout run `node scripts/afterbuild.mjs` from the repository root. Read [the project format](references/project.md) before writing a brief or shot list.
 

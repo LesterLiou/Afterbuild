@@ -1,3 +1,4 @@
+import {python} from './python.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync,spawnSync} from 'node:child_process';
@@ -37,7 +38,7 @@ async function engine(){
 export async function review(dir,base='promo'){
  const out=path.join(dir,'output');
  const film=read(out+'/timeline.json'),file=out+'/'+base+'.mp4';
- const qc=spawnSync(process.env.AFTERBUILD_PYTHON||process.env.PROMO_PYTHON||'python3',[home+'/check.py',dir,base],{encoding:'utf8'});
+ const qc=spawnSync(python,[home+'/check.py',dir,base],{encoding:'utf8'});
  if(!qc.stdout?.trim())throw qc.error||Error(qc.stderr||'Technical review failed');
  const technical=JSON.parse(qc.stdout);
  const issues=technical.issues.map(code=>({code}));

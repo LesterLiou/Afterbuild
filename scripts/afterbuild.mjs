@@ -2,11 +2,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
+import {analyze,directMusic,soundOptions} from './music.mjs';
 import {styleFor,styles} from './styles.mjs';
 const pkg=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url)));
 async function main(){
  const {values,positionals:[action,project,extra,...rest]}=parseArgs({allowPositionals:true,options:{
   ...Object.fromEntries(['brief','name','input','category','audience','tone','accent','seconds','language'].map(k=>[k,{type:'string'}])),
+  sync:{type:'boolean'},voice:{type:'string'},composer:{type:'string'},soundtrack:{type:'string'},credit:{type:'string'},
   style:{type:'string'},recapture:{type:'boolean'},url:{type:'string'},retries:{type:'string'},
   draft:{type:'boolean'},version:{type:'boolean',short:'v'},help:{type:'boolean',short:'h'}
  }});
@@ -14,6 +16,9 @@ async function main(){
  if(values.help||!action||action==='help')return console.log([
   'Afterbuild '+pkg.version+'   /   You build it. We film it.',
   'afterbuild styles',
+  'afterbuild analyze TRACK',
+  'afterbuild remix RUN [--composer neural|synth] [--voice auto|zh|en|off]',
+  'create also supports --voice, --composer, or --soundtrack BASENAME --credit NOTE [--sync]',
   'afterbuild demo orbit|tide EMPTY_DIR [--draft]',
   'afterbuild init EMPTY_DIR [--brief brief.json] [--name NAME] [--category KIND] [--tone TONE] [--audience WHO] [--style auto|NAME] [--language zh-TW|en] [--accent "#RRGGBB"] [--seconds N] [--url LOCAL | --input clip.mp4]',
   'afterbuild create PROJECT [--style NAME] [--draft] [--recapture] [--url LOCAL] [--retries 0|1|2]',
@@ -30,6 +35,8 @@ async function main(){
  if(action!=='init'&&['brief','input','name','tone','category','audience','accent','seconds','language'].some(k=>values[k]!==undefined))throw Error('Use afterbuild init for brief options.');
  if(!project||rest.length||extra&&!['all','capture','review'].includes(action))throw Error('Check the project path. Run afterbuild --help.');
  const dir=path.resolve(project);
+ if(action==='analyze')return console.log(JSON.stringify(analyze(dir),null,2));
+ if(action==='remix'){const {remix}=await import('./remix.mjs');return remix(dir,values)}
  if(action==='init'){const {init}=await import('./init.mjs');return init(dir,values)}
  const load=name=>JSON.parse(fs.readFileSync(path.join(dir,name+'.json')));
  if(action==='review'){
@@ -50,7 +57,7 @@ async function main(){
   if(action==='capture')return;
  }
  if(!['create','gallery','score','plan','preview','render','all'].includes(action))throw Error('Unknown command. Run afterbuild --help.');
- const source=load('film');
+ const source=soundOptions(load('film'),values);
  if(values.style!==undefined)source.style=values.style;
  styleFor(source.style);
  if(action==='create'){
@@ -62,7 +69,7 @@ async function main(){
   const {gallery}=await import('./gallery.mjs');return gallery(dir,source);
  }
  const {plan}=await import('./plan.mjs');
- const film=plan(dir,source);
+ const film=plan(dir,directMusic(dir,source));
  console.log(film.style,film.shots.length,'shots,',film.duration,'frames,',film.duration/film.fps,'seconds');
  if(action==='plan')return;
  const {score,render}=await import('./render.mjs');

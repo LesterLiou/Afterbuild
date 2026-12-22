@@ -1,3 +1,4 @@
+import {directMusic} from './music.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {capture} from './capture.mjs';
@@ -12,12 +13,14 @@ const write=(file,data)=>fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n')
 export async function create(dir,source,{recapture=false,url,retries=1,draft=false}={}){
  let config=recapture?JSON.parse(fs.readFileSync(dir+'/capture.json')):null;
  const safe=allowReplay(recapture,config,retries);
- const {film,changes,warnings}=prepare(source);
+ const {film:proposed,changes,warnings}=prepare(source);
+ const film=directMusic(dir,proposed);
  film.style??='minimal';styleFor(film.style);
  const parent=path.join(dir,'output',film.style);
  fs.mkdirSync(parent,{recursive:true});
  const run=fs.mkdtempSync(parent+'/run-');
  console.log('Run:',run);
+ if(proposed.sync){fs.mkdirSync(run+'/output');fs.copyFileSync(dir+'/output/beats.json',run+'/output/beats.json')}
  const log={style:film.style,status:'working',retries,replayAllowed:safe,changes,warnings,attempts:[]};
  const save=()=>write(run+'/review.json',log);
  save();

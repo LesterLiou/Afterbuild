@@ -1,6 +1,6 @@
 # Afterbuild
 
-**You build it. We film it.** · V0.5.0
+**You build it. We film it.** · V0.6.0
 
 把能操作的軟體做成宣傳短片。從專案目錄或本機錄影開始，依受眾和產品規劃分鏡，讓瀏覽器操作示範、剪輯、合成音效、產生字幕和審片各自有可檢查的輸出。所有成片留在本機。
 
@@ -87,3 +87,12 @@ Linux 可執行 `bash scripts/install-local.sh` 建立本機命令及 Codex Skil
 ## 驗證
 
 `pnpm test` 核對七種風格、片長、配色、字級、游標與重試限制。`node tests/replay.mjs dist/replay-test` 以新的空目錄實測瀏覽器逾時、一次重拍、正式輸出和英文 OCR。範例不需要 VCTR、遠端服務或帳號。原始碼包排除私人工作目錄、素材、錄影、環境和 node_modules。
+
+## V0.6 音樂與旁白
+
+安裝 requirements.txt 後以虛擬環境執行一次 `python scripts/install-voices.py`。下載的語音和模型卡存放在 .models/，不進 Git。執行製作時不需連網。中文為普通話超文，英文為 Kathleen。請先聽過產品名稱及多音字。可在各鏡頭指定 narration，空字串代表保持無聲。中英混雜時可用中文發音代替英文名稱，或將不同語言分在不同鏡頭。
+
+- `afterbuild analyze music.wav` 以頻譜變化、週期與八拍特徵比對估計 BPM、高潮和副歌候選，最多分析前五分鐘。環境音與變速歌曲可能需要人工定拍。
+- `afterbuild create PROJECT --soundtrack song.wav --credit "自有錄音" --sync` 使用 media/ 內的音樂，保留原本總片長和畫面操作範圍，將剪點靠向強拍並寫出 beats.json。請確認有使用權。
+- `afterbuild create PROJECT --composer neural --voice auto` 讓本機小型神經網路用內建自寫練習樂句學習下一個音，按節拍產生旋律，搭配七種合成編曲。seed 控制變化。使用自備配樂時請改用預設 synth。
+- `afterbuild remix RUN --voice zh --composer neural` 沿用已有的正式畫面重混。保留原始輸出，新資料夾附 voice、music、sfx、mix 四個 WAV 與 audio.json。預設說話時將音樂降低最多 12 dB，duckDb 可設為 0 到 30。超長旁白會要求縮短文案，以免切字。

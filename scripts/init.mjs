@@ -57,8 +57,9 @@ export function storyboard(b,recordingSeconds){
   {layout:b.resultBox?'detail':'feature',beats:result,headline:[b.result||text('The result','成果預覽')],label,tag:b.resultTag||'',box:b.resultBox,expectText:b.expectText,expectMotion:b.expectMotion,rate,...(live?{mark:'result'}:{media:'source.mp4',offset:action*60/bpm*rate})},
   {layout:'end',beats:end,headline:[b.cta||text('Explore '+b.name,'探索 '+b.name)],label:b.endLabel||''}
  ];
+ if(b.narration)shots.forEach((s,i)=>s.narration=b.narration[i]);
  if(b.captions)shots.forEach((s,i)=>s.caption=b.captions[i]);
- const film={name:b.name,style,musicStyle:b.musicStyle,brand:b.accent,logo:b.logo,seconds,fps:b.fps||30,bpm,subtitleLanguage:zh?'zho':'eng',shots};
+ const film={name:b.name,style,voice:b.voice,composer:b.composer,duckDb:b.duckDb,musicStyle:b.musicStyle,brand:b.accent,logo:b.logo,seconds,fps:b.fps||30,bpm,subtitleLanguage:zh?'zho':'eng',shots};
  const capture={url:b.url,replaySafe:b.replaySafe===true,viewport:b.viewport||{width:1440,height:900},ready:b.ready,
   steps:[{mark:'action',wait:Math.round(Math.min(.55,action*30/bpm)*1000)},...(b.steps||[]),{wait:Math.ceil(1000*action*60/bpm)},{mark:'result',wait:Math.ceil(1000*result*60/bpm)+650}]};
  return {film,capture:live?capture:undefined,direction:opts};

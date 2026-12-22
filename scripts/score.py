@@ -3,7 +3,8 @@ import sys, json, math, subprocess
 from pathlib import Path
 import numpy as np
 from scipy.signal import butter,sosfilt
-from scipy.io import wavfile
+from narration import mixdown
+from melody import generate
 
 def render(folder):
     f=json.loads((folder/'output/timeline.json').read_text())
@@ -188,8 +189,12 @@ def render(folder):
         music[:]=0
         music[:min(n,len(custom))]=custom[:n]*.185/max(.001,np.sqrt((custom**2).mean()))
     fade=env(time(length),.007,.44)[:,None]
-    master=np.tanh(1.26*(music+fx))*fade
-    for name,buf in [('music',music*fade),('sfx',fx*fade),('mix',master)]:
-        value=buf*.88/max(.88,float(np.max(np.abs(buf))))
-        wavfile.write(str(folder/'output'/(name+'.wav')),sr,(value*32767).astype(np.int16))
+    notes=[]
+    if f.get('composer')=='neural' and not f.get('soundtrack'):
+        notes=generate(f)
+        music*=.80
+        for i,event in enumerate(notes):
+            keys(event['beat']*beat,event['midi'],3.6,.14*(-1)**i,.115)
+    mixdown(folder/'output',f,music,fx,fade,notes)
+
 if __name__=='__main__':render(Path(sys.argv[1]))

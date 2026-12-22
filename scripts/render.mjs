@@ -1,3 +1,4 @@
+import {python} from './python.mjs';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ export async function render(dir,film,draft){
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 }
 export function score(dir,film){
- cli(process.env.AFTERBUILD_PYTHON||process.env.PROMO_PYTHON||'python3',[home+'/score.py',dir]);
+ cli(python,[home+'/score.py',dir]);
  const stamp=k=>new Date(Math.round(k/film.fps*1000)).toISOString().slice(11,23).replace('.',',');
  const caps=film.shots.filter(s=>s.caption).map((s,i)=>[i+1,stamp(s.from)+' --> '+stamp(s.from+s.frames),s.caption,''].join('\n')).join('\n');
  fs.writeFileSync(dir+'/output/captions.srt',caps);
