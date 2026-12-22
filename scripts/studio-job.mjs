@@ -1,0 +1,53 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {adjust} from './edit.mjs';
+import {soundOptions} from './music.mjs';
+import {score,render} from './render.mjs';
+import {plan} from './plan.mjs';
+import {review} from './review.mjs';
+import {exportFile} from './publish.mjs';
+import {create} from './create.mjs';
+import {init} from './init.mjs';
+import {runPy} from './python.mjs';
+
+const read=p=>JSON.parse(fs.readFileSync(p));
+const write=(p,obj)=>fs.writeFileSync(p,JSON.stringify(obj,null,2));
+async function work({request:r,base,dest}){
+ if(r.action==='resolve'){
+  const result=JSON.parse(runPy('interchange.py',['export',base,...(r.clean?['--clean']:[])]));
+  return {download:result.folder+'/Afterbuild.otioz'};
+ }
+ if(r.action==='new'){
+  const input=path.join(dest,'recording.mp4'),project=path.join(dest,'film');
+  const brief={name:r.name,opening:r.opening||r.name,description:r.description,action:r.actionLine||'操作示範',result:r.result||'成果預覽',cta:r.cta||r.name,
+               language:'zh-TW',style:r.style,seconds:Number(r.seconds)};
+  write(dest+'/brief.json',brief);
+  init(project,{brief:dest+'/brief.json',input});
+  const done=await create(project,read(project+'/film.json'),{draft:!!r.draft});
+  return {dir:path.dirname(path.dirname(done.file))};
+ }
+ const tl=read(base+'/output/timeline.json');
+ const {source,index,full}=adjust(tl,r);
+ fs.cpSync(base+'/media',dest+'/media',{recursive:true});
+ write(dest+'/film.json',source);
+ const film=plan(dest,soundOptions(source,{}));
+ score(dest,film);
+ const draft=!!r.draft,baseFile=base+'/output/'+(draft?'preview':'promo')+'.mp4';
+ const prior=tl.shots[index],next=film.shots[index];
+ let patch=null;
+ if(!full&&fs.existsSync(baseFile)){
+  const pad=Math.ceil(film.fps*7/30);
+  const first=Math.max(0,next.from-pad),last=Math.min(film.duration,next.from+next.frames+pad);
+  patch={file:baseFile,first,last,oldLast:last+prior.frames-next.frames,oldDuration:tl.duration,index};
+ }
+ await render(dest,film,draft,patch);
+ const file=draft?dest+'/output/preview.mp4':exportFile(dest);
+ const result=await review(dest,path.basename(file,'.mp4'));
+ write(dest+'/review.json',{status:result.passed?'passed':'failed',file,result,rendered:patch?[patch.first,patch.last]:[0,film.duration],index});
+ if(!result.passed)throw Error('審片未通過 '+result.issues.map(x=>x.code).join(', '));
+ return {dir:dest,index,partial:!!patch};
+}
+let text='';
+for await(const part of process.stdin)text+=part;
+try{console.log('RESULT '+JSON.stringify(await work(JSON.parse(text))))}
+catch(e){console.error(e.message);process.exitCode=1}

@@ -1,9 +1,10 @@
 {
   "name": "afterbuild",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "studio": "node scripts/afterbuild.mjs studio",
     "afterbuild": "node scripts/afterbuild.mjs",
     "test": "node --test tests/*.test.mjs"
   },

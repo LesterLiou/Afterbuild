@@ -11,7 +11,7 @@ async function main(){
  const {values,positionals:[action,project,extra,...rest]}=parseArgs({allowPositionals:true,options:{
   ...Object.fromEntries(['brief','name','input','category','audience','tone','accent','seconds','language'].map(k=>[k,{type:'string'}])),
   ...Object.fromEntries(['repo','from','to','recipe'].map(k=>[k,{type:'string'}])),
-  launch:{type:'boolean'},clean:{type:'boolean'},project:{type:'string'},formats:{type:'string'},
+  port:{type:'string'},add:{type:'string',multiple:true},launch:{type:'boolean'},clean:{type:'boolean'},project:{type:'string'},formats:{type:'string'},
   sync:{type:'boolean'},voice:{type:'string'},composer:{type:'string'},soundtrack:{type:'string'},credit:{type:'string'},
   style:{type:'string'},recapture:{type:'boolean'},url:{type:'string'},retries:{type:'string'},
   draft:{type:'boolean'},version:{type:'boolean',short:'v'},help:{type:'boolean',short:'h'}
@@ -20,6 +20,7 @@ async function main(){
  if(values.help||!action||action==='help')return console.log([
   'Afterbuild '+pkg.version+'   /   You build it. We film it.',
   'afterbuild styles',
+  'afterbuild studio [RUN] [--add OTHER_RUN] [--port 4173]',
   'afterbuild changes EMPTY_DIR --repo LOCAL --from REF [--to REF] [--recipe FILE] [--launch] [--draft]',
   'afterbuild resolve RUN [--clean] | resolve-check FILE.otioz | resolve-status',
   'afterbuild resolve-import BUNDLE_DIR --project NAME | mcp RUN [--project NAME]',
@@ -38,6 +39,10 @@ async function main(){
   'afterbuild all PROJECT [LOCAL_URL]  (one capture and render)',
   'create uses existing media unless --recapture is specified. Only replaySafe demos may repeat.'
  ].join('\n'));
+ if(action==='studio'){
+  const {serveStudio}=await import('./studio.mjs');
+  return serveStudio([project,...(values.add||[])].filter(Boolean),Number(values.port||4173));
+ }
  if(action==='resolve-status')return console.log(runPy('resolve.py',['status']).trim());
  if(action==='styles')return Object.keys(styles).forEach(s=>console.log(s.padEnd(13),styleFor(s).music));
  if(action==='demo'&&extra&&!rest.length){const {demo}=await import('./demo.mjs');return demo(project,path.resolve(extra),values.draft)}

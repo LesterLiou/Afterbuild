@@ -1,9 +1,9 @@
 ---
 name: afterbuild
-description: Make a short product promo or launch film from a working app, a local demo or supplied recordings. Plan the story for its audience and brand, record real actions, edit, compose a local score, review and correct the cut. Use for Afterbuild, app demo videos, 產品宣傳影片、自動拍攝、剪輯、分鏡、轉場、配樂與審片。
+description: Make a short product promo or launch film from a working app, a local demo or supplied recordings. Plan the story for its audience and brand, record real actions, edit, compose a local score, review and correct the cut. Use for Afterbuild Studio, local voiceover, Git release demos, DaVinci Resolve timelines, app demo videos, 產品宣傳影片、自動拍攝、剪輯、分鏡、轉場、配樂與審片。
 ---
 
-# Afterbuild 0.8
+# Afterbuild 1.0
 
 Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source checkout run `node scripts/afterbuild.mjs` from the repository root. Read [the project format](references/project.md) before writing a brief or shot list.
 
@@ -16,3 +16,7 @@ Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source ch
 When requested, use afterbuild resolve RUN on a full render. Deliver Afterbuild.otioz with captions.srt as a separate file. Use --clean to replace demo shots with uncropped clean takes only after checking privacy. Explain that motion graphics are rendered into the composed version. Distinguish OTIO verification from a real Resolve import. Use resolve-status before any optional Studio API import, require an explicitly selected open project, and never buy or activate Studio.
 
 For a release film, use afterbuild changes EMPTY --repo CHECKOUT --from REF --to REF. Inspect changes.json and verify one visible change. In another empty directory run it with --recipe for matched before/after demos. Prefer a static folder or a verified local URL. Check commands before --launch. Keep README snippets and GIFs local until publication is explicitly authorized.
+
+## Studio handoff
+
+For interactive editing, run afterbuild studio "$FULL_RUN" --add "$UPDATE_RUN" and provide the printed loopback URL. Each argument is a run containing output/timeline.json and a rendered MP4. For changes, use the printed run inside the release directory. Open a full render when available. A draft requires a full render on the first edit. In the editor pick the shot, keep 單鏡修改, and enter a specific instruction such as 第三幕縮短一秒，換成閃白轉場. Use quoted copy for 標題、字幕、旁白. The local parser recognizes these bounded commands, not arbitrary creative direction. A style change triggers a full render. Compare versions before delivery. Never change the original source application for a promo.

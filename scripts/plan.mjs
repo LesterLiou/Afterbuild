@@ -27,7 +27,7 @@ export function plan(dir,source,{write=true}={}) {
    if(!Array.isArray(s.headline)||!s.headline.length||s.headline.some(x=>typeof x!=='string'||!x.trim()))throw Error('Include a headline array for each shot');
    if(s.layout==='split'&&s.headline.length!==2)throw Error('Split uses two lines');
    if(s.expectText!==undefined&&(typeof s.expectText!=='string'||!/^[ -~]+$/.test(s.expectText)||!/[a-z0-9]/i.test(s.expectText)))throw Error('Use a short English phrase for expectText');
-   if(s.transition!=='cut' && beat && (film.style!=='racing' || !s.transition))s.transition=style.transition;
+   if(!s.customTransition && s.transition!=='cut' && beat && (film.style!=='racing' || !s.transition))s.transition=style.transition;
    for(const box of [s.box,s.move].filter(Boolean)){
      if(box.length!==4||!box.every(Number.isFinite)||box[0]<0||box[1]<0||box[2]<=0||box[3]<=0||box[0]+box[2]>1.00001||box[1]+box[3]>1.00001)throw Error('Crop must be inside the media bounds');
    }

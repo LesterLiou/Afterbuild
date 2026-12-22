@@ -23,3 +23,10 @@ test('read committed changes and feature evidence without touching uncommitted w
  assert.equal(fs.readFileSync(page,'utf8'),'private changes');
  assert.throws(()=>inspectChanges(repo,'HEAD','HEAD'));
 });
+test('release subtitle locales are normalized before capture',async()=>{
+ const {releaseLanguage}=await import('../scripts/changes.mjs');
+ assert.equal(releaseLanguage('zh-TW'),'zho');
+ assert.equal(releaseLanguage('en'),'eng');
+ assert.equal(releaseLanguage('zho'),'zho');
+ assert.throws(()=>releaseLanguage('invalid'));
+});

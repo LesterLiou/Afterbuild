@@ -1,8 +1,22 @@
 # Afterbuild
 
-**You build it. We film it.** · V0.8.0
+**You build it. We film it.** · V1.0.0
 
 把能操作的軟體做成宣傳短片。從專案目錄或本機錄影開始，依受眾和產品規劃分鏡，讓瀏覽器操作示範、剪輯、合成音效、產生字幕和審片各自有可檢查的輸出。所有成片留在本機。
+
+## 開啟 Afterbuild Studio
+
+Ubuntu 也可以直接執行 `bash scripts/launch-studio.sh`。支援 systemd 的環境會在本次登入期間執行，沒有設為開機啟動。要停止時使用 `systemctl --user stop afterbuild-studio`。
+
+已有本機指令可直接用 `afterbuild studio`，或在專案內執行 `pnpm studio`。用瀏覽器開啟終端機印出的本機網址，預設為 [127.0.0.1:4173](http://127.0.0.1:4173)。服務只接受本機連線，工作期間保留該終端機。Ctrl+C 可關閉。需要更換連接埠時加 `--port 4174`。
+
+1. 點「新增影片」匯入本機固定幀率 MP4，檔案上限 512 MB。填寫作品名稱、秒數與簡介，再輸入開場、操作、結果和結尾文案。新片預設 12 秒，可調整，CLI 開案預設 24 秒。
+2. 若已有完整輸出，執行 `afterbuild studio "$RUN" --add "$OTHER_RUN"`。每個路徑都須是有 output/timeline.json 和成片的那一層。原始 app 的路徑、單一影片檔與版本更新的父資料夾不適用。先用 CLI 實拍，或從介面匯入錄影。
+3. 點選分鏡跳到畫面，點波形或刻度可定位。可修改標題、字幕、旁白、時長、轉場、風格和音樂。單鏡修改會重算該段和切點附近的畫面，沿用前後片段並重新編碼與混音。變更整片風格或從預覽升到正式版會重繪全部畫面。完成後用左上選單比較版本。
+4. 底部輸入框支援限格式的本機指令，例如「第三幕縮短一秒，換一個更有速度感的轉場」、「第二鏡延長半秒」或「第四幕字幕改成『試試新的配色』」。設定文案時可用「」、『』或雙引號。其他創作需求可直接交給 Codex。調整單鏡秒數會改變總片長。
+5. 右上「匯出」可下載 MP4、SRT 和 DaVinci Resolve 的 OTIOZ。工作檔與版本清單在 `dist/studio/`。重啟後用同一份安裝可載入，移動來源檔案時請重新指定 RUN。
+
+此版本是本機瀏覽器 App，沒有雲端登入。音樂和配音使用本機模型，底部文字指令使用規則解析。畫面中的動態標題會合成在影片中，字幕可另外替換。
 
 ## 快速試拍
 
@@ -65,13 +79,13 @@ afterbuild create ./clip-film
 
 ## 找到輸出
 
-每次 `create` 都在 `PROJECT/output/STYLE/run-…` 開新目錄。`review.json` 記錄修正與各次檢查。`media/` 保留拍攝來源，`output/` 有分鏡圖、時間軸、三個 WAV、SRT、成片與逐鏡檢查。預覽為 960×540，正式版為 1920×1080，使用 H.264 與立體聲 AAC。選用含片名與秒數的 MP4 取得內嵌字幕。`afterbuild review "$RUN" 片名-24s` 可單獨再審。
+每次 `create` 都在 `PROJECT/output/STYLE/run-…` 開新目錄。`review.json` 記錄修正與各次檢查。`media/` 保留拍攝來源，`output/` 有分鏡圖、時間軸、分軌 WAV、SRT、成片與逐鏡檢查。預覽為 960×540，正式版為 1920×1080，使用 H.264 與立體聲 AAC。選用含片名與秒數的 MP4 取得內嵌字幕。`afterbuild review "$RUN" 片名-24s` 可單獨再審。
 
 `capture`、`plan`、`score`、`preview`、`render`、`export` 和 `all` 是低階指令，直接使用指定目錄，會覆寫同名中間檔。日常使用 `create`。原生桌面自動操作尚未支援。若需精修可另取錄影、字幕、配樂與音效。
 
 ## 從原始碼安裝
 
-建議 Node 24、pnpm 11、Python 3.11+、Chrome 或 Chromium、FFmpeg 與 ffprobe。中文環境需要 Noto Sans CJK TC 或相容字型。初次取得套件需要網路。已安裝的專案渲染與辨識可離線執行，沒有付費 API、雲端上傳或金鑰需求。商業或團隊使用前請確認 Remotion 和素材的適用授權。
+建議 Node 24、pnpm 11、Python 3.13、Chrome 或 Chromium、FFmpeg 與 ffprobe。中文環境需要 Noto Sans CJK TC 或相容字型。初次取得套件需要網路。已安裝的專案渲染與辨識可離線執行，沒有付費 API、雲端上傳或金鑰需求。商業或團隊使用前請確認 Remotion 和素材的適用授權。
 
 ```bash
 pnpm install --frozen-lockfile --ignore-scripts
@@ -114,3 +128,17 @@ Linux 可執行 `bash scripts/install-local.sh` 建立本機命令及 Codex Skil
 - static 指定每一版 Git 裡的靜態站目錄，例如 "."。自動啟動隔離的本機伺服器，無需切換工作目錄。
 - url 指向已備妥的隔離示範站，請自行核對對應的版本。需要啟動本機測試程式時，可換成 command 陣列，第一項為相對流程檔的可執行檔名，其餘為參數。程式第一行應印出本機 URL。手動審過內容才加 --launch，絕不自動執行下載的建置指令。
 - 正式輸出會比較結尾畫面、影片審片，並產生 whats-new.mp4、whats-new.gif 和 README-snippet.md。--draft 只製作預覽。不會改原專案、建立 Release 或發布。請先確認差異和操作確實相關。
+
+
+## 完整測試
+
+在已安裝套件的環境執行以下測試。最後一項需要已有完整輸出的 RUN，會用它測試新片匯入及下載。
+
+~~~bash
+node --test --test-isolation=none tests/*.test.mjs
+.venv/bin/python tests/audio_test.py
+.venv/bin/python tests/resolve_test.py
+node tests/studio-smoke.mjs "$RUN"
+~~~
+
+本機配音使用 [Piper 超文](https://huggingface.co/rhasspy/piper-voices/blob/main/zh/zh_CN/chaowen/medium/MODEL_CARD)與 [Kathleen](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/kathleen/medium/MODEL_CARD)。語音模型與依賴套件分開下載。使用者自備的配樂與錄影仍須有相應使用權。

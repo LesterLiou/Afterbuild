@@ -7,6 +7,12 @@ import {once} from 'node:events';
 import {capture,validateURL} from './capture.mjs';
 import {create} from './create.mjs';
 import {batch} from './batch.mjs';
+import {soundOptions} from './music.mjs';
+export function releaseLanguage(value='und'){
+ const code=({'zh-TW':'zho','zh-CN':'zho','zh':'zho','en':'eng','en-US':'eng'})[value]||value;
+ if(typeof code!=='string'||!/^[a-z]{3}$/.test(code))throw Error('Use zh-TW, en or a three-letter subtitle language.');
+ return code;
+}
 
 const git=(repo,args,encoding='utf8')=>execFileSync('git',['-C',repo,...args],{encoding,maxBuffer:12*1024*1024});
 const write=(file,data)=>fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');
@@ -77,6 +83,9 @@ export async function changes(dir,opt){
  const recipe=path.resolve(opt.recipe);
  const cfg=JSON.parse(fs.readFileSync(recipe));
  const fps=cfg.fps||24;
+ const language=releaseLanguage(cfg.language);
+ if(opt.soundtrack||opt.sync)throw Error('Use a local composer with changes. Add a licensed track to the resulting film directory with create.');
+ const sound=soundOptions({composer:cfg.composer,voice:cfg.voice},opt);
  fs.mkdirSync(dir+'/media');
  const shots=[{layout:'title',headline:cfg.opening||["WHAT’S NEW",cfg.name],beats:4,label:cfg.name,tag:cfg.after.label||report.to}];
  for(const key of ['before','after']){
@@ -92,7 +101,7 @@ export async function changes(dir,opt){
   const at=take.marks?.show??0;
   const beats=spec.beats??(key==='before'?4:8);
   if(at+beats/2>take.seconds)throw Error('Record a longer hold after show in '+key);
-  shots.push({layout:'feature',media:key+'.mp4',offset:at,beats,headline:[spec.headline||spec.label||key],caption:spec.caption,
+  shots.push({layout:'feature',media:key+'.mp4',offset:at,beats,headline:[spec.headline||spec.label||key],caption:spec.caption,narration:spec.narration,
    label:spec.label||key.toUpperCase(),tag:cfg.name,expectText:spec.expectText,transition:'wipe'});
  }
  report.changedPixels=difference(dir);
@@ -100,7 +109,8 @@ export async function changes(dir,opt){
  write(dir+'/changes.json',report);
  if(report.changedPixels<.002)throw Error('Final demo frames look unchanged. Verify the new feature before rendering.');
  shots.push({layout:'end',headline:[cfg.cta||cfg.after.label||report.to],beats:4,label:cfg.name,transition:'fade'});
- const film={name:cfg.name,style:cfg.style||'minimal',brand:cfg.accent,fps,bpm:120,shots,subtitleLanguage:cfg.language||'und'};
+ if(cfg.narration)shots.forEach((s,i)=>s.narration=cfg.narration[i]??s.narration);
+ const film={...sound,name:cfg.name,style:cfg.style||'minimal',brand:cfg.accent,fps,bpm:120,shots,subtitleLanguage:language};
  write(dir+'/film.json',film);
  const done=await create(dir,film,{draft:opt.draft,retries:0});
  if(!opt.draft){
