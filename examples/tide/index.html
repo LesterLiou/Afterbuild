@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>Tide 潮位圖</title>
+<style>
+body{margin:0;background:#fff;color:#133650;padding:62px 82px;font:26px "Noto Sans CJK TC",sans-serif}nav,footer{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:48px;margin:0}small{font:23px monospace;letter-spacing:2px;color:#346388}
+button{border:none;background:#006c70;font:600 26px sans-serif;color:white;padding:20px 32px;border-radius:12px}
+svg{display:block;margin:40px 0 10px}text{font:22px monospace;fill:#346388}
+#series{stroke:#ec7542;fill:none;stroke-width:7;stroke-dasharray:2200;stroke-dashoffset:2200;transition:stroke-dashoffset 1s ease-out}
+b{color:#10676b} #other{color:#c44d20}footer{border-top:1px solid #d4dfdf;padding-top:25px}
+</style>
+<nav><div><small>TIDE　 /　 DEMO DATA</small><h1>潮位比較　<span style="font-weight:400;color:#6b8096">24 小時</span></h1></div><button>加入乙站　 ＋</button></nav>
+<svg width="1276" height="535"><g></g><polyline id="base" stroke="#086a71" stroke-width="7" fill="none"/><polyline id="series"/></svg>
+<footer><span><b>●　甲站</b>　　 <b id="other"></b></span><span>示意資料　/　單位　m</span></footer>
+<script>
+let grid='';
+for(let i=0;i<=4;i++){
+ let y=45+i*106;
+ grid+='<path d="M88 '+y+'H1250" stroke="#d2e1e8" stroke-width="2"/><text x="12" y="'+(y+8)+'">'+(2-i*.5).toFixed(1)+'</text>';
+}
+for(let i=0;i<=6;i++)grid+='<text x="'+(60+i*192)+'" y="520">'+('0'+i*4).slice(-2)+':00</text>';
+document.querySelector('g').innerHTML=grid;
+function points(n){return Array.from({length:300},(_,i)=>(88+i*3.85)+','+(254+(134+n*18)*Math.cos(i*.042+n)+42*Math.sin(i*.024))).join(' ')}
+document.querySelector('#base').setAttribute('points',points(0));
+document.querySelector('#series').setAttribute('points',points(1));
+document.querySelector('button').onclick=e=>{
+ document.querySelector('#series').style.strokeDashoffset='0';
+ document.querySelector('#other').textContent='●　乙站';
+ e.target.textContent='已加入乙站　✓';
+}
+</script></html>

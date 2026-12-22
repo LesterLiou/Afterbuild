@@ -1,0 +1,15 @@
+node_modules/
+**/build/
+**/.recording-*/
+failure.png
+__pycache__/
+projects/
+archive/
+dist/
+**/output/
+**/media/
+*.log
+.venv/
+.env
+.env.*
+*.traineddata

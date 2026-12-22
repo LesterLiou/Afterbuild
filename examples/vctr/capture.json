@@ -1,0 +1,85 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "dpr": 1.5,
+  "ready": "#demo:enabled",
+  "steps": [
+    {
+      "mark": "idle",
+      "wait": 300
+    },
+    {
+      "click": "[data-page=study]",
+      "wait": 370
+    },
+    {
+      "mark": "tracks",
+      "visible": "#resume",
+      "wait": 1250
+    },
+    {
+      "click": "#resume",
+      "wait": 250
+    },
+    {
+      "mark": "monza",
+      "visible": "#trackMap",
+      "wait": 1600
+    },
+    {
+      "click": "#after",
+      "wait": 1200
+    },
+    {
+      "click": "[data-page=drive]",
+      "wait": 700
+    },
+    {
+      "mark": "click",
+      "click": "#demo"
+    },
+    {
+      "mark": "demo",
+      "watch": [
+        "#cmd",
+        "#speed",
+        "#actual",
+        "#gasActual",
+        "#turn",
+        "#mode"
+      ],
+      "ms": 12500
+    },
+    {
+      "visible": "#demo:enabled",
+      "wait": 350
+    },
+    {
+      "visible": "#demo:has-text(\"Run demo\")",
+      "timeout": 52000
+    },
+    {
+      "wait": 500
+    },
+    {
+      "click": "[data-page=review]",
+      "wait": 1400,
+      "snapshot": "review"
+    },
+    {
+      "visible": "#play",
+      "timeout": 12000
+    },
+    {
+      "center": ".replay",
+      "wait": 550
+    },
+    {
+      "mark": "review",
+      "click": "#play",
+      "wait": 10000
+    }
+  ]
+}

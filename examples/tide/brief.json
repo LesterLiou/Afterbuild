@@ -1,0 +1,10 @@
+{
+  "name":"Tide", "category":"環境科學研究", "audience":"海洋教育工作者",
+  "tone":"精準沉穩", "accent":"#006C70", "seconds":9, "fps":24, "language":"zh-TW",
+  "opening":["同一時間，","潮位一樣嗎？"], "action":"加入第二個測站", "result":"對照兩站的潮位變化",
+  "cta":"看見潮汐的時間差", "label":"潮位觀測", "endLabel":"模擬資料　／　教學示範",
+  "tag":"24 H", "actionTag":"02 STATIONS", "resultTag":"DEMO DATA",
+  "url":"http://127.0.0.1:43127/tide/", "ready":"button", "replaySafe":true,
+  "steps":[{"click":"button"},{"text":"已加入乙站　✓"}],
+  "captions":["同一時間，兩站的潮位一樣嗎？","加上乙站的觀測曲線。","兩站的高潮出現時間不同。","Tide 潮位圖，使用模擬資料。"]
+}

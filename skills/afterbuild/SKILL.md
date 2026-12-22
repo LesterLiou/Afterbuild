@@ -1,0 +1,14 @@
+---
+name: afterbuild
+description: Make a short product promo or launch film from a working app, a local demo or supplied recordings. Plan the story for its audience and brand, record real actions, edit, compose a local score, review and correct the cut. Use for Afterbuild, app demo videos, 產品宣傳影片、自動拍攝、剪輯、分鏡、轉場、配樂與審片。
+---
+
+# Afterbuild 0.5
+
+Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source checkout run `node scripts/afterbuild.mjs` from the repository root. Read [the project format](references/project.md) before writing a brief or shot list.
+
+1. Inspect the actual product, the intended audience, the problem it solves, a visible action and a verifiable result. Adapt copy, pacing, palette, typography and shot structure to the project. Treat the bundled examples as examples only. Follow an explicit style preference. Otherwise recommend a style based on the brief, then check the fit against the UI. Use the viewer's language. Use 24 seconds at 16:9 when unspecified.
+2. Work in an empty film directory P outside the product source. Start with `afterbuild init "$P" --brief brief.json`. For existing footage append `--input path/to/clip.mp4`. Review direction.json and replace generic copy, timing and framing in film.json. Preserve the original application and footage. Native apps need a local web view or a supplied recording.
+3. For a live demo inspect the local UI, confirm selectors, use an isolated local server and sample data. Check capture.json before running it. Actions execute for real. Avoid transactions, messages, real accounts, credentials and private records. Set replaySafe only for a verified repeatable demo. Avoid uploads, paid services and publishing. Use local synthesis or music the user has rights to use.
+4. For new capture run `afterbuild create "$P" --recapture --draft`. For existing media omit --recapture. Check the printed run directory, review.json, output/preview-board.jpg, first three seconds, cut boundaries and end frame. Check for unreadable text, hidden controls, false claims, private data, missed clicks, cropped marks and unsatisfying pacing. Inspect the actual action and result. The local English OCR and audio/visual checks cannot judge the narrative or verify Chinese copy. Never bypass a failure to mark a film passed.
+5. Reuse a good draft run directory as input to `afterbuild create "$RUN"` for a full render. Inspect output/promo-board.jpg, the named MP4, audio, captions, warnings and the final report. Deliver an absolute path to the named MP4, sources and limitations. Preserve media, timing, credits and stems. Do not publish.

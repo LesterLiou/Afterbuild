@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import {parseArgs} from 'node:util';
+import {styleFor,styles} from './styles.mjs';
+const pkg=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url)));
+async function main(){
+ const {values,positionals:[action,project,extra,...rest]}=parseArgs({allowPositionals:true,options:{
+  ...Object.fromEntries(['brief','name','input','category','audience','tone','accent','seconds','language'].map(k=>[k,{type:'string'}])),
+  style:{type:'string'},recapture:{type:'boolean'},url:{type:'string'},retries:{type:'string'},
+  draft:{type:'boolean'},version:{type:'boolean',short:'v'},help:{type:'boolean',short:'h'}
+ }});
+ if(values.version)return console.log('Afterbuild '+pkg.version);
+ if(values.help||!action||action==='help')return console.log([
+  'Afterbuild '+pkg.version+'   /   You build it. We film it.',
+  'afterbuild styles',
+  'afterbuild demo orbit|tide EMPTY_DIR [--draft]',
+  'afterbuild init EMPTY_DIR [--brief brief.json] [--name NAME] [--category KIND] [--tone TONE] [--audience WHO] [--style auto|NAME] [--language zh-TW|en] [--accent "#RRGGBB"] [--seconds N] [--url LOCAL | --input clip.mp4]',
+  'afterbuild create PROJECT [--style NAME] [--draft] [--recapture] [--url LOCAL] [--retries 0|1|2]',
+  'afterbuild review RUN_OR_PROJECT [preview|promo|FILENAME]',
+  'afterbuild gallery PROJECT',
+  'afterbuild capture PROJECT [LOCAL_URL]',
+  'afterbuild plan|score|preview|render PROJECT [--style NAME]',
+  'afterbuild export PROJECT',
+  'afterbuild all PROJECT [LOCAL_URL]  (one capture and render)',
+  'create uses existing media unless --recapture is specified. Only replaySafe demos may repeat.'
+ ].join('\n'));
+ if(action==='styles')return Object.keys(styles).forEach(s=>console.log(s.padEnd(13),styleFor(s).music));
+ if(action==='demo'&&extra&&!rest.length){const {demo}=await import('./demo.mjs');return demo(project,path.resolve(extra),values.draft)}
+ if(action!=='init'&&['brief','input','name','tone','category','audience','accent','seconds','language'].some(k=>values[k]!==undefined))throw Error('Use afterbuild init for brief options.');
+ if(!project||rest.length||extra&&!['all','capture','review'].includes(action))throw Error('Check the project path. Run afterbuild --help.');
+ const dir=path.resolve(project);
+ if(action==='init'){const {init}=await import('./init.mjs');return init(dir,values)}
+ const load=name=>JSON.parse(fs.readFileSync(path.join(dir,name+'.json')));
+ if(action==='review'){
+  const base=extra?.replace(/\.mp4$/,'')||'promo';
+  if(!base||path.basename(base)!==base)throw Error('Pass a local video basename');
+  const {review}=await import('./review.mjs');
+  const r=await review(dir,base);
+  console.log(JSON.stringify({passed:r.passed,issues:r.issues,warnings:r.warnings,technical:r.technical},null,2));
+  if(!r.passed)process.exitCode=1;return;
+ }
+ if(action==='export'){
+  const {exportFile}=await import('./publish.mjs');return console.log(exportFile(dir));
+ }
+ if(values.style!==undefined&&(action!=='init'||values.style!=='auto'))styleFor(values.style);
+ if(action==='capture'||action==='all'){
+  const {capture}=await import('./capture.mjs');
+  await capture(dir,load('capture'),fs.existsSync(dir+'/film.json')?load('film').fps:30,values.url||extra);
+  if(action==='capture')return;
+ }
+ if(!['create','gallery','score','plan','preview','render','all'].includes(action))throw Error('Unknown command. Run afterbuild --help.');
+ const source=load('film');
+ if(values.style!==undefined)source.style=values.style;
+ styleFor(source.style);
+ if(action==='create'){
+  if(values.url&&!values.recapture)throw Error('Specify --recapture to use a URL.');
+  const {create}=await import('./create.mjs');
+  return create(dir,source,{...values,retries:Number(values.retries??1)});
+ }
+ if(action==='gallery'){
+  const {gallery}=await import('./gallery.mjs');return gallery(dir,source);
+ }
+ const {plan}=await import('./plan.mjs');
+ const film=plan(dir,source);
+ console.log(film.style,film.shots.length,'shots,',film.duration,'frames,',film.duration/film.fps,'seconds');
+ if(action==='plan')return;
+ const {score,render}=await import('./render.mjs');
+ score(dir,film);
+ if(action==='score')return;
+ await render(dir,film,action==='preview');
+ if(action!=='preview'){
+  const {exportFile}=await import('./publish.mjs');
+  console.log(exportFile(dir));
+ }
+}
+main().catch(error=>{console.error(error.message);process.exitCode=1});

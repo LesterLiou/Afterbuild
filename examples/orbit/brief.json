@@ -1,0 +1,10 @@
+{
+  "name":"Orbit", "category":"Design tool", "audience":"Illustrators",
+  "tone":"Bright and playful", "accent":"#6D31CE", "seconds":8, "fps":24,
+  "opening":["Pick a mood.","Get a palette."], "action":"One click changes the palette.",
+  "result":"From blue hour to sunset.", "cta":"Find your colors.", "endLabel":"PALETTE STUDIO",
+  "label":"COLOR EXPLORER", "tag":"01   /   02", "actionTag":"BLUE HOUR", "resultTag":"SUNSET",
+  "url":"http://127.0.0.1:43127/orbit/", "ready":"#switch", "replaySafe":true,
+  "steps":[{"click":"#switch"},{"text":"Sunset","timeout":3000}],
+  "expectText":"Sunset"
+}

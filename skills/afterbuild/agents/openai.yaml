@@ -1,0 +1,4 @@
+interface:
+  display_name: "Afterbuild"
+  short_description: "Record, score and review product films in seven styles"
+  default_prompt: "用 $afterbuild 依這個專案的受眾與品牌風格，實拍、剪輯並審查一支有配樂和轉場的 24 秒宣傳片。"

@@ -1,0 +1,277 @@
+{
+  "name": "VCTR",
+  "style": "racing",
+  "logo": "logo.svg",
+  "route": "route.json",
+  "color": "#ff4436",
+  "fps": 30,
+  "seconds": 24,
+  "bpm": 120,
+  "tonic": 29,
+  "drive": 1.05,
+  "credit": "Original instrumental and sound design synthesized locally by Afterbuild. VCTR 1.11 built-in demo, Monza diagram based on f1-circuits by Tomislav Bacinger (MIT, see media/f1-circuits-MIT.txt).",
+  "shots": [
+    {
+      "layout": "title",
+      "beats": 4,
+      "headline": [
+        "BRAKING",
+        "TOO LATE?"
+      ],
+      "size": 226,
+      "tag": "MONZA   /   T01",
+      "label": "LIVE DRIVING COACH",
+      "art": "route",
+      "caption": "煞車總是慢半拍？"
+    },
+    {
+      "layout": "split",
+      "beats": 4,
+      "headline": [
+        "24",
+        "CIRCUITS"
+      ],
+      "size": 151,
+      "tag": "TRACK GUIDE",
+      "label": "401 TURNS",
+      "mark": "tracks",
+      "rate": 0.55,
+      "box": [
+        0.022,
+        0.166,
+        0.68,
+        0.82
+      ],
+      "move": [
+        0.3,
+        0.166,
+        0.68,
+        0.82
+      ],
+      "transition": "wipe",
+      "impact": true,
+      "caption": "24 條賽道，401 個彎。"
+    },
+    {
+      "layout": "feature",
+      "beats": 5,
+      "headline": [
+        "KNOW THE CORNER."
+      ],
+      "label": "TRACK GUIDE",
+      "tag": "MONZA    /    T01 – T02",
+      "mark": "monza",
+      "rate": 0.95,
+      "box": [
+        0.027,
+        0.17,
+        0.946,
+        0.56
+      ],
+      "move": [
+        0.036,
+        0.178,
+        0.928,
+        0.55
+      ],
+      "transition": "slide",
+      "caption": "先記住煞車地標，再看過彎路線。"
+    },
+    {
+      "layout": "detail",
+      "beats": 2,
+      "mark": "click",
+      "offset": -0.49,
+      "rate": 1,
+      "box": [
+        0.725,
+        0.083,
+        0.27,
+        0.092
+      ],
+      "move": [
+        0.743,
+        0.086,
+        0.25,
+        0.085
+      ],
+      "click": true,
+      "tag": "MONZA    /    DEMO",
+      "label": "LIVE COACH",
+      "headline": [
+        "RUN DEMO."
+      ],
+      "caption": "啟動試跑示範。"
+    },
+    {
+      "layout": "feature",
+      "beats": 5,
+      "mark": "demo",
+      "offset": 0.64,
+      "rate": 0.64,
+      "box": [
+        0.025,
+        0.17,
+        0.95,
+        0.554
+      ],
+      "move": [
+        0.025,
+        0.17,
+        0.95,
+        0.554
+      ],
+      "tag": "MONZA    /    T01",
+      "label": "LIVE COACH",
+      "headline": [
+        "BRAKE ON CUE."
+      ],
+      "transition": "flash",
+      "impact": true,
+      "caption": "跟著即時提示，掌握煞車時機。"
+    },
+    {
+      "layout": "detail",
+      "beats": 4,
+      "mark": "demo",
+      "offset": 2.29,
+      "rate": 0.52,
+      "box": [
+        0.039,
+        0.284,
+        0.617,
+        0.403
+      ],
+      "move": [
+        0.05,
+        0.29,
+        0.598,
+        0.391
+      ],
+      "tag": "MONZA    /    T01",
+      "label": "BRAKE TARGET",
+      "headline": [
+        "EASE OFF."
+      ],
+      "color": "#ffb94f",
+      "caption": "對準白色目標線，逐步鬆開煞車。"
+    },
+    {
+      "layout": "detail",
+      "beats": 4,
+      "mark": "demo",
+      "offset": 7.63,
+      "rate": 0.87,
+      "box": [
+        0.044,
+        0.29,
+        0.608,
+        0.397
+      ],
+      "move": [
+        0.035,
+        0.28,
+        0.63,
+        0.412
+      ],
+      "tag": "MONZA    /    T02",
+      "label": "THROTTLE TARGET",
+      "headline": [
+        "POWER OUT."
+      ],
+      "transition": "slide",
+      "color": "#44f2ae",
+      "caption": "出彎時，跟著油門目標加速。"
+    },
+    {
+      "layout": "title",
+      "beats": 4,
+      "headline": [
+        "WHERE DID YOU",
+        "LOSE TIME?"
+      ],
+      "size": 201,
+      "art": "traces",
+      "tag": "MONZA    /    DEMO",
+      "label": "LAP REVIEW",
+      "transition": "wipe",
+      "impact": true,
+      "caption": "時間差在哪裡？"
+    },
+    {
+      "layout": "feature",
+      "beats": 5,
+      "mark": "review",
+      "offset": 0.08,
+      "rate": 1.1,
+      "box": [
+        0.025,
+        0.219,
+        0.95,
+        0.566
+      ],
+      "move": [
+        0.026,
+        0.22,
+        0.947,
+        0.564
+      ],
+      "headline": [
+        "COMPARE TWO LAPS."
+      ],
+      "tag": "MONZA    /    DEMO",
+      "label": "LAP REVIEW",
+      "transition": "slide",
+      "caption": "重播兩圈，對照走線和踏板變化。"
+    },
+    {
+      "layout": "detail",
+      "beats": 3,
+      "mark": "review",
+      "offset": 3.95,
+      "rate": 1.85,
+      "box": [
+        0.36,
+        0.29,
+        0.604,
+        0.343
+      ],
+      "move": [
+        0.36,
+        0.29,
+        0.604,
+        0.343
+      ],
+      "headline": [
+        "THROTTLE",
+        "SPIKE."
+      ],
+      "tag": "LAP REVIEW",
+      "label": "TELEMETRY",
+      "caption": "補油時，這一圈多了一個尖峰。",
+      "size": 135,
+      "color": "#48efb4",
+      "focus": [
+        0.716,
+        0.345,
+        0.055
+      ],
+      "ticks": [
+        1.15
+      ]
+    },
+    {
+      "layout": "end",
+      "beats": 8,
+      "headline": [
+        "Your live driving coach."
+      ],
+      "label": "F1 25     /     WINDOWS",
+      "transition": "wipe",
+      "impact": true,
+      "caption": "VCTR，你的即時駕駛教練。"
+    }
+  ],
+  "subtitleLanguage": "zho",
+  "subtitleTitle": "繁體中文"
+}

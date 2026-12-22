@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Orbit – palette studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:24px system-ui;color:#241a32;background:#fffdf8;padding:52px 74px}
+nav,header,main,footer{display:flex;align-items:center;justify-content:space-between}
+nav b{font-size:36px;letter-spacing:-2px}nav{padding-bottom:25px;border-bottom:1px solid #cac4b8}
+nav span{font-size:20px}header{margin:46px 0 35px} h1{font:700 78px system-ui;letter-spacing:-4px;margin:0}
+button{border:none;font:600 28px system-ui;border-radius:80px;padding:21px 35px;color:white;background:#292035}
+main{height:436px;overflow:hidden;border-radius:32px}article{display:flex;align-items:end;height:100%;flex:1;transition:background .45s,flex .45s;padding:26px;font:600 27px monospace;color:white}
+article:first-child{flex:1.45}article:nth-child(n+4){color:#221c37}footer{margin:38px 0;color:#514c55}
+</style><nav><b>◒ Orbit</b><span>PALETTE STUDIO　 /　 01</span></nav>
+<header><h1>Blue hour</h1><button id="switch">Next palette　 ↗</button></header>
+<main></main><footer><span>5 colors</span><span>HEX　 /　 sRGB</span></footer>
+<script>
+const el=s=>document.querySelector(s);
+for(let i=0;i<5;i++)el('main').append(document.createElement('article'));
+function paint(colors){
+ document.querySelectorAll('article').forEach((a,i)=>{a.style.background=a.textContent='#'+colors[i]});
+}
+paint(['202340','414E83','5679B9','90C5E6','D2E5F6']);
+el('button').onclick=()=>{
+ paint(['432640','AD3C50','E66451','FFBA6B','FFE5BA']);
+ setTimeout(()=>{el('h1').textContent='Sunset';el('nav span').textContent='PALETTE STUDIO　 /　 02'},580);
+}
+</script></html>
