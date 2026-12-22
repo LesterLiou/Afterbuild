@@ -1,6 +1,6 @@
 # Afterbuild
 
-**You build it. We film it.** · V0.6.0
+**You build it. We film it.** · V0.7.0
 
 把能操作的軟體做成宣傳短片。從專案目錄或本機錄影開始，依受眾和產品規劃分鏡，讓瀏覽器操作示範、剪輯、合成音效、產生字幕和審片各自有可檢查的輸出。所有成片留在本機。
 
@@ -67,7 +67,7 @@ afterbuild create ./clip-film
 
 每次 `create` 都在 `PROJECT/output/STYLE/run-…` 開新目錄。`review.json` 記錄修正與各次檢查。`media/` 保留拍攝來源，`output/` 有分鏡圖、時間軸、三個 WAV、SRT、成片與逐鏡檢查。預覽為 960×540，正式版為 1920×1080，使用 H.264 與立體聲 AAC。選用含片名與秒數的 MP4 取得內嵌字幕。`afterbuild review "$RUN" 片名-24s` 可單獨再審。
 
-`capture`、`plan`、`score`、`preview`、`render`、`export` 和 `all` 是低階指令，直接使用指定目錄，會覆寫同名中間檔。日常使用 `create`。現階段沒有直接控制 DaVinci Resolve，也沒有原生桌面自動操作。若需精修可另取錄影、字幕、配樂與音效。
+`capture`、`plan`、`score`、`preview`、`render`、`export` 和 `all` 是低階指令，直接使用指定目錄，會覆寫同名中間檔。日常使用 `create`。原生桌面自動操作尚未支援。若需精修可另取錄影、字幕、配樂與音效。
 
 ## 從原始碼安裝
 
@@ -96,3 +96,11 @@ Linux 可執行 `bash scripts/install-local.sh` 建立本機命令及 Codex Skil
 - `afterbuild create PROJECT --soundtrack song.wav --credit "自有錄音" --sync` 使用 media/ 內的音樂，保留原本總片長和畫面操作範圍，將剪點靠向強拍並寫出 beats.json。請確認有使用權。
 - `afterbuild create PROJECT --composer neural --voice auto` 讓本機小型神經網路用內建自寫練習樂句學習下一個音，按節拍產生旋律，搭配七種合成編曲。seed 控制變化。使用自備配樂時請改用預設 synth。
 - `afterbuild remix RUN --voice zh --composer neural` 沿用已有的正式畫面重混。保留原始輸出，新資料夾附 voice、music、sfx、mix 四個 WAV 與 audio.json。預設說話時將音樂降低最多 12 dB，duckDb 可設為 0 到 30。超長旁白會要求縮短文案，以免切字。
+
+## V0.7 DaVinci Resolve
+
+- `afterbuild resolve RUN` 從正式輸出產生一個新資料夾。用 Resolve 的 File → Import → Timeline 開啟 Afterbuild.otioz。此檔內含 DNxHR SQ 影像與 48 kHz PCM 音軌。另將 captions.srt 放到時間軸起點，需要字幕時可直接修改。單獨的 .otio 則指向本機檔案。參考 [Blackmagic OTIO 說明](https://documents.blackmagicdesign.com/SupportNotes/DaVinci_Resolve_18.5_New_Features_Guide.pdf#page=10)。
+- 成片版有分鏡剪點和標記，畫面內的標題、運鏡和轉場已合成。`--clean` 改為各段未合成的操作畫面，保留片頭片尾，視素材長度增加最多 0.4 秒修剪餘量。此版本可能露出原先裁掉的介面，分享前請複查。配樂、音效和選用的旁白各自獨立。支援 24、25、30、48、50、60 fps。`afterbuild resolve-check PATH.otioz` 可驗證結構及檔案。
+- `afterbuild batch RUN --formats hd,web,vertical,square,gif` 匯出 1080p、720p、直版、方形和 640px 無聲 GIF。直版和方形用模糊背景保留完整操作畫面。SRT 另外提供。
+- `afterbuild resolve-status` 偵測本機腳本環境。免費流程使用交換檔。[Blackmagic 功能表](https://documents.blackmagicdesign.com/SupportNotes/DaVinci_Resolve_Studio_21_Features.pdf#page=4)將腳本控制列為 Studio 功能。已有相容版本時可在開啟的空白測試專案中使用 `afterbuild resolve-import BUNDLE_DIR --project 專案名稱`。程式核對專案名稱與影格率，僅嘗試新增時間軸，不會存檔、刪除時間軸或開始算圖。直接控制需在自己的 Resolve 驗證。
+- 如需 MCP，設定本機 stdio 客戶端的 command 為 afterbuild，args 為 ["mcp","RUN 的絕對路徑"]。只提供狀態、列出和產生交換檔。另加 ["--project","指定名稱"] 才開放匯入。每個服務只面向啟動時指定的影片，不開網路連接埠。

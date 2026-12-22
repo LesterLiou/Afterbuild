@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {python,scripts,runPy} from './python.mjs';
+import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
@@ -8,6 +10,7 @@ const pkg=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url))
 async function main(){
  const {values,positionals:[action,project,extra,...rest]}=parseArgs({allowPositionals:true,options:{
   ...Object.fromEntries(['brief','name','input','category','audience','tone','accent','seconds','language'].map(k=>[k,{type:'string'}])),
+  clean:{type:'boolean'},project:{type:'string'},formats:{type:'string'},
   sync:{type:'boolean'},voice:{type:'string'},composer:{type:'string'},soundtrack:{type:'string'},credit:{type:'string'},
   style:{type:'string'},recapture:{type:'boolean'},url:{type:'string'},retries:{type:'string'},
   draft:{type:'boolean'},version:{type:'boolean',short:'v'},help:{type:'boolean',short:'h'}
@@ -16,6 +19,9 @@ async function main(){
  if(values.help||!action||action==='help')return console.log([
   'Afterbuild '+pkg.version+'   /   You build it. We film it.',
   'afterbuild styles',
+  'afterbuild resolve RUN [--clean] | resolve-check FILE.otioz | resolve-status',
+  'afterbuild resolve-import BUNDLE_DIR --project NAME | mcp RUN [--project NAME]',
+  'afterbuild batch RUN --formats hd,web,vertical,square,gif',
   'afterbuild analyze TRACK',
   'afterbuild remix RUN [--composer neural|synth] [--voice auto|zh|en|off]',
   'create also supports --voice, --composer, or --soundtrack BASENAME --credit NOTE [--sync]',
@@ -30,11 +36,21 @@ async function main(){
   'afterbuild all PROJECT [LOCAL_URL]  (one capture and render)',
   'create uses existing media unless --recapture is specified. Only replaySafe demos may repeat.'
  ].join('\n'));
+ if(action==='resolve-status')return console.log(runPy('resolve.py',['status']).trim());
  if(action==='styles')return Object.keys(styles).forEach(s=>console.log(s.padEnd(13),styleFor(s).music));
  if(action==='demo'&&extra&&!rest.length){const {demo}=await import('./demo.mjs');return demo(project,path.resolve(extra),values.draft)}
  if(action!=='init'&&['brief','input','name','tone','category','audience','accent','seconds','language'].some(k=>values[k]!==undefined))throw Error('Use afterbuild init for brief options.');
  if(!project||rest.length||extra&&!['all','capture','review'].includes(action))throw Error('Check the project path. Run afterbuild --help.');
  const dir=path.resolve(project);
+ if(action==='resolve'||action==='resolve-check'){
+  return console.log(runPy('interchange.py',[action==='resolve'?'export':'verify',dir,...(values.clean?['--clean']:[])]).trim())
+ }
+ if(action==='batch'){const {batch}=await import('./batch.mjs');return batch(dir,values.formats)}
+ if(action==='mcp'||action==='resolve-import'){
+  const p=spawnSync(python,[path.join(scripts,'resolve.py'),action==='mcp'?'mcp':'import',dir,values.project||''],{stdio:'inherit'});
+  if(p.error)throw p.error;
+  process.exitCode=p.status??1;return;
+ }
  if(action==='analyze')return console.log(JSON.stringify(analyze(dir),null,2));
  if(action==='remix'){const {remix}=await import('./remix.mjs');return remix(dir,values)}
  if(action==='init'){const {init}=await import('./init.mjs');return init(dir,values)}
