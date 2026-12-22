@@ -1,0 +1,12 @@
+{
+  "name":"VCTR","style":"minimal","accent":"#d53528","fps":24,"language":"zho",
+  "opening":["Hello,","English."],"cta":"Two languages. One coach.",
+  "before":{"url":"http://127.0.0.1:7101","label":"V1.9","headline":"The original dashboard.",
+    "caption":"1.9 版採用繁體中文介面。","ready":"#demo:enabled",
+    "steps":[{"text":"即時教練"},{"mark":"show","wait":2500}]},
+  "after":{"url":"http://127.0.0.1:7102","label":"V1.11","headline":"Switch to English.",
+    "caption":"1.11 版可在設定中切換為英文。","beats":10,"ready":"#demo:enabled",
+    "steps":[{"click":"[data-page=settings]","wait":300},{"center":"#language"},{"visible":"#language:enabled"},
+      {"mark":"show","wait":550},{"select":"#language","value":"en"},{"text":"Interface language","wait":1050},
+      {"click":"[data-page=drive]"},{"text":"Live Coach","wait":4250}]}
+}

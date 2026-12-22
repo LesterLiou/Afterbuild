@@ -3,7 +3,7 @@ name: afterbuild
 description: Make a short product promo or launch film from a working app, a local demo or supplied recordings. Plan the story for its audience and brand, record real actions, edit, compose a local score, review and correct the cut. Use for Afterbuild, app demo videos, 產品宣傳影片、自動拍攝、剪輯、分鏡、轉場、配樂與審片。
 ---
 
-# Afterbuild 0.7
+# Afterbuild 0.8
 
 Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source checkout run `node scripts/afterbuild.mjs` from the repository root. Read [the project format](references/project.md) before writing a brief or shot list.
 
@@ -14,3 +14,5 @@ Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source ch
 5. Reuse a good draft run directory as input to `afterbuild create "$RUN"` for a full render. Inspect output/promo-board.jpg, the named MP4, audio, captions, warnings and the final report. Deliver an absolute path to the named MP4, sources and limitations. Preserve media, timing, credits and stems. Do not publish.
 
 When requested, use afterbuild resolve RUN on a full render. Deliver Afterbuild.otioz with captions.srt as a separate file. Use --clean to replace demo shots with uncropped clean takes only after checking privacy. Explain that motion graphics are rendered into the composed version. Distinguish OTIO verification from a real Resolve import. Use resolve-status before any optional Studio API import, require an explicitly selected open project, and never buy or activate Studio.
+
+For a release film, use afterbuild changes EMPTY --repo CHECKOUT --from REF --to REF. Inspect changes.json and verify one visible change. In another empty directory run it with --recipe for matched before/after demos. Prefer a static folder or a verified local URL. Check commands before --launch. Keep README snippets and GIFs local until publication is explicitly authorized.

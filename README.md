@@ -1,6 +1,6 @@
 # Afterbuild
 
-**You build it. We film it.** · V0.7.0
+**You build it. We film it.** · V0.8.0
 
 把能操作的軟體做成宣傳短片。從專案目錄或本機錄影開始，依受眾和產品規劃分鏡，讓瀏覽器操作示範、剪輯、合成音效、產生字幕和審片各自有可檢查的輸出。所有成片留在本機。
 
@@ -104,3 +104,13 @@ Linux 可執行 `bash scripts/install-local.sh` 建立本機命令及 Codex Skil
 - `afterbuild batch RUN --formats hd,web,vertical,square,gif` 匯出 1080p、720p、直版、方形和 640px 無聲 GIF。直版和方形用模糊背景保留完整操作畫面。SRT 另外提供。
 - `afterbuild resolve-status` 偵測本機腳本環境。免費流程使用交換檔。[Blackmagic 功能表](https://documents.blackmagicdesign.com/SupportNotes/DaVinci_Resolve_Studio_21_Features.pdf#page=4)將腳本控制列為 Studio 功能。已有相容版本時可在開啟的空白測試專案中使用 `afterbuild resolve-import BUNDLE_DIR --project 專案名稱`。程式核對專案名稱與影格率，僅嘗試新增時間軸，不會存檔、刪除時間軸或開始算圖。直接控制需在自己的 Resolve 驗證。
 - 如需 MCP，設定本機 stdio 客戶端的 command 為 afterbuild，args 為 ["mcp","RUN 的絕對路徑"]。只提供狀態、列出和產生交換檔。另加 ["--project","指定名稱"] 才開放匯入。每個服務只面向啟動時指定的影片，不開網路連接埠。
+
+## V0.8 版本更新影片
+
+在本機已複製的 GitHub 專案執行 `afterbuild changes ./update --repo ../my-app --from v1.0 --to v1.1`。若未指定 --to 則採用 HEAD。僅讀取已提交的歷史與差異，產生 changes.json，列出提交、檔案、行數、新增的函式與介面名稱。這些是線索，尚未驗證功能。
+
+再選一個空目錄，以 --recipe 指定本機示範流程。可參考 [VCTR 兩版比較](examples/vctr/update.json)。before 和 after 各需要一個來源及可見結果斷言。show 標記指定影片切入點。長度以 120 BPM 的 beats 決定。
+
+- static 指定每一版 Git 裡的靜態站目錄，例如 "."。自動啟動隔離的本機伺服器，無需切換工作目錄。
+- url 指向已備妥的隔離示範站，請自行核對對應的版本。需要啟動本機測試程式時，可換成 command 陣列，第一項為相對流程檔的可執行檔名，其餘為參數。程式第一行應印出本機 URL。手動審過內容才加 --launch，絕不自動執行下載的建置指令。
+- 正式輸出會比較結尾畫面、影片審片，並產生 whats-new.mp4、whats-new.gif 和 README-snippet.md。--draft 只製作預覽。不會改原專案、建立 Release 或發布。請先確認差異和操作確實相關。

@@ -10,7 +10,8 @@ const pkg=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url))
 async function main(){
  const {values,positionals:[action,project,extra,...rest]}=parseArgs({allowPositionals:true,options:{
   ...Object.fromEntries(['brief','name','input','category','audience','tone','accent','seconds','language'].map(k=>[k,{type:'string'}])),
-  clean:{type:'boolean'},project:{type:'string'},formats:{type:'string'},
+  ...Object.fromEntries(['repo','from','to','recipe'].map(k=>[k,{type:'string'}])),
+  launch:{type:'boolean'},clean:{type:'boolean'},project:{type:'string'},formats:{type:'string'},
   sync:{type:'boolean'},voice:{type:'string'},composer:{type:'string'},soundtrack:{type:'string'},credit:{type:'string'},
   style:{type:'string'},recapture:{type:'boolean'},url:{type:'string'},retries:{type:'string'},
   draft:{type:'boolean'},version:{type:'boolean',short:'v'},help:{type:'boolean',short:'h'}
@@ -19,6 +20,7 @@ async function main(){
  if(values.help||!action||action==='help')return console.log([
   'Afterbuild '+pkg.version+'   /   You build it. We film it.',
   'afterbuild styles',
+  'afterbuild changes EMPTY_DIR --repo LOCAL --from REF [--to REF] [--recipe FILE] [--launch] [--draft]',
   'afterbuild resolve RUN [--clean] | resolve-check FILE.otioz | resolve-status',
   'afterbuild resolve-import BUNDLE_DIR --project NAME | mcp RUN [--project NAME]',
   'afterbuild batch RUN --formats hd,web,vertical,square,gif',
@@ -42,6 +44,7 @@ async function main(){
  if(action!=='init'&&['brief','input','name','tone','category','audience','accent','seconds','language'].some(k=>values[k]!==undefined))throw Error('Use afterbuild init for brief options.');
  if(!project||rest.length||extra&&!['all','capture','review'].includes(action))throw Error('Check the project path. Run afterbuild --help.');
  const dir=path.resolve(project);
+ if(action==='changes'){const {changes}=await import('./changes.mjs');return changes(dir,values)}
  if(action==='resolve'||action==='resolve-check'){
   return console.log(runPy('interchange.py',[action==='resolve'?'export':'verify',dir,...(values.clean?['--clean']:[])]).trim())
  }
