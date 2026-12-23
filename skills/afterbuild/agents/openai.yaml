@@ -1,4 +1,4 @@
 interface:
   display_name: "Afterbuild"
-  short_description: "Edit launch films, release demos and Resolve timelines"
-  default_prompt: "用 $afterbuild 幫這個專案實拍宣傳片，依品牌剪輯、配樂和審片，完成後開啟本機編輯器。"
+  short_description: "Direct and review launch films with local vision and Resolve"
+  default_prompt: "用 $afterbuild 幫這個專案實拍宣傳片，依品牌分鏡、配樂，用本機視覺模型審片並比較修正版。"

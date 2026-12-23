@@ -28,7 +28,7 @@ async function library(id,index=0){
  $('library').replaceChildren();
  const seen=new Map();
  for(const item of items){
-  const name=item.name+'  /  '+capitalize(item.style)+'  ·  '+Number(item.seconds.toFixed(2))+'s'+(item.draft?'  預覽':'');
+  const name=item.name+'  /  '+capitalize(item.style)+'  ·  '+Number(item.seconds.toFixed(2))+'s'+(item.draft?'  預覽':'')+(item.version?' · '+item.version:'');
   seen.set(name,(seen.get(name)||0)+1);
   $('library').add(new Option(name+(seen.get(name)>1?'  v'+seen.get(name):''),item.id));
  }
@@ -116,7 +116,8 @@ $('sound').onclick=()=>{video.muted=!video.muted;$('sound').style.opacity=video.
 $('expand').onclick=()=>{if(video.src)video.requestFullscreen()};
 $('next').onclick=$('forward').onclick=()=>select(selected+1);
 $('prev').onclick=$('back').onclick=()=>select(selected-1);
-$('style').onchange=()=>$('scope').value='all';
+$('scope').onchange=()=>$('generate').textContent=$('scope').value==='ai'?'看提案 ↗':film?.draft?'生成正式版 ↗':'生成 ↗';
+$('style').onchange=()=>{$('scope').value='all';$('scope').onchange()};
 $('wave').onclick=$('scale').onclick=e=>{
  if(!film)return;
  const r=e.currentTarget.getBoundingClientRect();
@@ -148,7 +149,7 @@ async function job(request){
      notify('時間軸已封裝，字幕可另行下載。');
     }else{
      await library(state.id,state.index);
-     notify(state.partial?'單鏡更新完成，原版已保留。':'影片已完成，可從右上角匯出。');
+     notify(state.audit|| (state.partial?'單鏡更新完成，原版已保留。':'影片已完成，可從右上角匯出。'));
     }
     return;
    }
@@ -163,6 +164,7 @@ $('edit').onsubmit=e=>{
  e.preventDefault();
  if(!film)return $('newFilm').showModal();
  video.pause();
+ if($('scope').value==='ai')return openDirector(null);
  const r={id:current,action:'edit',index:selected,shot:{},prompt:$('prompt').value,full:$('scope').value==='all'};
  const s=film.shots[selected];
  for(const k of ['style','musicStyle','composer','voice'])if($(k).value!==film[k])r[k]=$(k).value;
@@ -193,6 +195,14 @@ function line(parent,tag,text,cls){
 function resetProposal(){
  proposalKey=null;$('apply').hidden=true;$('proposal').replaceChildren();
  const provider=options.find(v=>v.id===$('provider').value);
+ const review=$('task').value==='review';
+ $('instructions').hidden=review;
+ $('propose').textContent=review?'開始審片':'產生提案';
+ $('brief').placeholder=$('task').value==='shot'?'讓這一鏡多一點呼吸空間，過場也柔和一些':imported?'介紹使用者、主要操作與看得到的成果':'做電影感精華版，強調第五鏡，節奏放慢';
+ if(review){
+  $('privacy').textContent=provider?.id==='template'?'只做本機畫面量測與排版檢查。':'每鏡抽查 3 幀，並用本機模型看中段 1 幀。套用後會另存一版並再次檢查。';
+  return;
+ }
  $('privacy').textContent=(provider?.id==='template'?'離線規則只辨識明確的秒數、轉場和文案。':'僅在本機推理。先核對建議，再決定是否另存。')+(imported?' 新錄影會依簡介分段。':$('task').value==='film'?' 會沿用原始文案和操作片段。':' 目前選取第 '+(selected+1)+' 鏡。');
 }
 function showProposal(data){
@@ -242,7 +252,7 @@ $('propose').onclick=async()=>{
  lock(true);$('propose').textContent='正在本機分析…';
  try{showProposal(await api('/propose',r))}
  catch(e){line($('proposal'),'p',e.message,'error')}
- finally{lock(false);$('task').disabled=!!imported;$('propose').textContent='產生提案';thinking=false}
+ finally{lock(false);$('task').disabled=!!imported;$('propose').textContent=$('task').value==='review'?'開始審片':'產生提案';thinking=false}
 };
 $('apply').onclick=()=>{
  if(!proposalKey||thinking||pending)return;

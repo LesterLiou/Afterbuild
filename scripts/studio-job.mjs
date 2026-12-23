@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {auditCandidate} from './critique.mjs';
 import {adjust} from './edit.mjs';
 import {soundOptions} from './music.mjs';
 import {score,render} from './render.mjs';
@@ -12,7 +13,7 @@ import {runPy} from './python.mjs';
 
 const read=p=>JSON.parse(fs.readFileSync(p));
 const write=(p,obj)=>fs.writeFileSync(p,JSON.stringify(obj,null,2));
-async function work({request:r,base,dest}){
+export async function work({request:r,base,dest}){
  if(r.action==='resolve'){
   const result=JSON.parse(runPy('interchange.py',['export',base,...(r.clean?['--clean']:[])]));
   return {download:result.folder+'/Afterbuild.otioz'};
@@ -50,9 +51,22 @@ async function work({request:r,base,dest}){
  const result=await review(dest,path.basename(file,'.mp4'));
  write(dest+'/review.json',{status:result.passed?'passed':'failed',file,result,rendered:patch?[patch.first,patch.last]:[0,film.duration],index});
  if(!result.passed)throw Error('審片未通過 '+result.issues.map(x=>x.code).join(', '));
- return {dir:dest,index,partial:!!patch};
+ let audit;
+ if(r.action==='direct'&&r.recheck){
+  try{
+   const comparison=await auditCandidate(dest,r.recheck,r.direction);
+   write(dest+'/visual-review.json',comparison);
+   audit='複檢建議 '+r.direction.audit.count+' → '+comparison.after.audit.count+' 項，另有 '+comparison.after.audit.manual+' 項需確認。';
+  }catch(error){
+   audit='成片已通過技術檢查，但視覺複檢未完成。'+error.message;
+   write(dest+'/visual-review.json',{error:error.message,before:r.direction});
+  }
+ }
+ return {dir:dest,index,partial:!!patch,audit};
 }
-let text='';
-for await(const part of process.stdin)text+=part;
-try{console.log('RESULT '+JSON.stringify(await work(JSON.parse(text))))}
-catch(e){console.error(e.message);process.exitCode=1}
+if(import.meta.main || process.argv[1] && path.basename(process.argv[1])==='studio-job.mjs'){
+ let text='';
+ for await(const part of process.stdin)text+=part;
+ try{console.log('RESULT '+JSON.stringify(await work(JSON.parse(text))))}
+ catch(e){console.error(e.message);process.exitCode=1}
+}

@@ -59,7 +59,7 @@
    <form id="edit">
     <svg viewBox="0 0 24 24"><path d="M10 3q0 9 8 10-8 1-8 9-1-8-8-9 7-1 8-10zM19 1v7m-3-3.5h6"/></svg>
     <input id="prompt" placeholder="描述修改，例如「第三幕縮短一秒，換成閃白轉場」" autocomplete="off">
-    <select aria-label="生成範圍" id="scope"><option value="one">單鏡修改</option><option value="all">整片重製</option></select>
+    <select aria-label="生成範圍" id="scope"><option value="one">單鏡修改</option><option value="all">整片重製</option><option value="ai">AI 提案</option></select>
     <button class="bright" id="generate">生成 <span>↗</span></button>
    </form>
   </footer>
@@ -73,11 +73,11 @@
  <label>風格<select id="newStyle"></select></label>
  <div class="split"><label>開場<input id="opening"></label><label>關鍵操作<input id="actionLine"></label></div>
  <div class="split"><label>操作結果<input id="result"></label><label>結尾<input id="cta"></label></div>
- <div class="split"><button class="action" id="planNew">AI 規劃分鏡</button><button class="bright action">直接製作 1080p</button></div>
+ <div class="split"><button class="action" id="planNew" type="submit">AI 規劃分鏡</button><button class="bright action">直接製作 1080p</button></div>
 </form></dialog>
 <dialog id="director">
  <div class="heading">AI 導演<span class="spacer"></span><button class="close" aria-label="關閉導演">×</button></div>
- <div class="split"><label>工作<select id="task"><option value="shot">修改單鏡</option><option value="film">重排全片</option></select></label>
+ <div class="split"><label>工作<select id="task"><option value="shot">修改單鏡</option><option value="film">重排全片</option><option value="review">審片與修正</option></select></label>
  <label>本機引擎<select id="provider"></select></label></div>
  <label id="instructions">創作方向<textarea id="brief" rows="3" maxlength="600" placeholder="讓這一鏡多一點呼吸空間，過場也柔和一些"></textarea></label>
  <p id="privacy"></p>

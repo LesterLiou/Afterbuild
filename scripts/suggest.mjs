@@ -32,7 +32,7 @@ export function singleEdit(tl,index,exact,answer){
  return {request,summary:'鏡頭 '+(index+1),shots:[describe(source.shots[index],index,source.bpm)]};
 }
 export function describe(s,i,bpm){
- return {number:i+1,headline:s.headline.join(' '),seconds:+(s.beats*60/bpm).toFixed(2),transition:s.transition||'cut',caption:s.caption,narration:s.narration};
+ return {number:i+1,headline:s.headline.join('\n'),seconds:+(s.beats*60/bpm).toFixed(2),transition:s.transition||'cut',caption:s.caption,narration:s.narration};
 }
 export async function suggest(tl,r){
  const prompt=instruction(r.prompt);

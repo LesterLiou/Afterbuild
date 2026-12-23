@@ -5,6 +5,7 @@ import {execFileSync,spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {pipeline} from 'node:stream/promises';
 import {scripts} from './python.mjs';
+import {critique} from './critique.mjs';
 import {providers} from './ai.mjs';
 import {direct,design,inputBrief} from './sequence.mjs';
 import {suggest} from './suggest.mjs';
@@ -46,7 +47,8 @@ function getFilm(dir){
  }
  const shots=tl.shots.map(s=>({from:s.from,frames:s.frames,headline:s.headline.join('\n'),caption:s.caption||'',narration:s.narration,layout:s.layout,transition:s.transition||'cut'}));
  if(!fs.existsSync(file))throw Error('Cannot find rendered video');
- const data={name:tl.name,style:tl.style||'racing',voice:tl.voice||'off',composer:tl.composer||'synth',musicStyle:tl.musicStyle||tl.style||'racing',
+ const version=fs.existsSync(dir+'/visual-review.json')?'複檢版':fs.existsSync(dir+'/direction.json')&&read(dir+'/direction.json').stats?'AI 分鏡':'';
+ const data={name:tl.name,version,style:tl.style||'racing',voice:tl.voice||'off',composer:tl.composer||'synth',musicStyle:tl.musicStyle||tl.style||'racing',
   bpm:tl.bpm,duration:tl.duration,fps:tl.fps,draft,shots,peaks,captions:fs.existsSync(out+'/captions.srt')&&fs.statSync(out+'/captions.srt').size>0};
  return {dir,data,file,download:named&&!draft?path.join(out,named):file,board:out+'/'+base+'-board.jpg'};
 }
@@ -74,6 +76,7 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
   thinking=true;
   try{
    let answer;
+   if(r.task==='design'&&!input)throw Error('請重新匯入錄影');
    if(input){
     const duration=Number(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=duration','-of','csv=p=0',input+'/recording.mp4'],{timeout:15000}));
     if(!(duration>0&&Number.isFinite(duration)))throw Error('無法讀取錄影長度');
@@ -81,7 +84,8 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
     answer.request.upload=r.upload;
    }else{
     const tl=read(item.dir+'/output/timeline.json');
-    if(r.task==='film')answer=await direct(tl,r);
+    if(r.task==='review')answer=await critique(item.dir,r.provider);
+    else if(r.task==='film')answer=await direct(tl,r);
     else answer=await suggest(tl,r);
    }
    const {request,...result}=answer;
@@ -123,7 +127,7 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
     if(code)throw Error(error.trim().split('\n').at(-1)||'Render failed');
     const value=JSON.parse(output.trim().split('RESULT ').at(-1));
     if(value.download){downloads.set(key,value.download);state.download='/download/'+key}
-    else{state.id=add(value.dir);save();state.index=value.index||0;state.partial=value.partial}
+    else{state.id=add(value.dir);save();state.index=value.index||0;state.partial=value.partial;state.audit=value.audit}
     state.progress=100;state.state='done';
    }catch(e){state.state='error';state.error=e.message}
   });
@@ -158,7 +162,7 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
     if(['/', '/app.js','/style.css'].includes(pathname))return stream(req,res,root+'/studio'+(pathname==='/'?'/index.html':pathname));
     if(pathname==='/brand.woff2')return stream(req,res,root+'/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2');
     if(kind==='providers')return json(providers());
-   if(kind==='films')return json([...films].map(([id,{data:d}])=>({id,name:d.name,style:d.style,seconds:d.duration/d.fps,draft:d.draft})));
+   if(kind==='films')return json([...films].map(([id,{data:d}])=>({id,name:d.name,style:d.style,seconds:d.duration/d.fps,draft:d.draft,version:d.version})));
     if(kind==='job'&&jobs.has(id))return json(jobs.get(id));
     if(kind==='download'&&downloads.has(id))return stream(req,res,downloads.get(id),true);
     if(kind==='film'&&films.has(id)){

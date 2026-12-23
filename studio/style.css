@@ -83,6 +83,7 @@ footer{padding:15px 24px 19px}
 #director p{line-height:1.65}
 #proposal strong{display:block;color:var(--acid);margin-top:18px}
 #proposal article{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+#proposal article div{white-space:pre-line}
 #proposal article span{font:12px monospace;color:var(--acid)}
 #proposal small{display:block;color:#acaeb2;font-size:12px;line-height:1.6}
 #proposal .error{color:#ffb7af}

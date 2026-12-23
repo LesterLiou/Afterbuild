@@ -11,7 +11,7 @@ async function main(){
  const {values,positionals:[action,project,extra,...rest]}=parseArgs({allowPositionals:true,options:{
   ...Object.fromEntries(['brief','name','input','category','audience','tone','accent','seconds','language'].map(k=>[k,{type:'string'}])),
   ...Object.fromEntries(['repo','from','to','recipe'].map(k=>[k,{type:'string'}])),
-  port:{type:'string'},add:{type:'string',multiple:true},launch:{type:'boolean'},clean:{type:'boolean'},project:{type:'string'},formats:{type:'string'},
+  provider:{type:'string'},fix:{type:'boolean'},port:{type:'string'},add:{type:'string',multiple:true},launch:{type:'boolean'},clean:{type:'boolean'},project:{type:'string'},formats:{type:'string'},
   sync:{type:'boolean'},voice:{type:'string'},composer:{type:'string'},soundtrack:{type:'string'},credit:{type:'string'},
   style:{type:'string'},recapture:{type:'boolean'},url:{type:'string'},retries:{type:'string'},
   draft:{type:'boolean'},version:{type:'boolean',short:'v'},help:{type:'boolean',short:'h'}
@@ -20,6 +20,7 @@ async function main(){
  if(values.help||!action||action==='help')return console.log([
   'Afterbuild '+pkg.version+'   /   You build it. We film it.',
   'afterbuild styles',
+  'afterbuild critique RUN [--provider local|cpu|template] [--fix]',
   'afterbuild studio [RUN] [--add OTHER_RUN] [--port 4173]',
   'afterbuild changes EMPTY_DIR --repo LOCAL --from REF [--to REF] [--recipe FILE] [--launch] [--draft]',
   'afterbuild resolve RUN [--clean] | resolve-check FILE.otioz | resolve-status',
@@ -49,6 +50,19 @@ async function main(){
  if(action!=='init'&&['brief','input','name','tone','category','audience','accent','seconds','language'].some(k=>values[k]!==undefined))throw Error('Use afterbuild init for brief options.');
  if(!project||rest.length||extra&&!['all','capture','review'].includes(action))throw Error('Check the project path. Run afterbuild --help.');
  const dir=path.resolve(project);
+ if(action==='critique'){
+  const {critique}=await import('./critique.mjs');
+  const {request,...direction}=await critique(dir,values.provider||'local');
+  console.log(JSON.stringify(direction,null,2));
+  if(!request||!values.fix)return;
+  const {work}=await import('./studio-job.mjs');
+  const parent=path.resolve(scripts,'../dist/studio');
+  fs.mkdirSync(parent,{recursive:true});
+  const dest=fs.mkdtempSync(parent+'/review-');
+  const result=await work({request:{...request,direction},base:dir,dest});
+  console.log(result.audit,'\nRun:',result.dir);
+  return;
+ }
  if(action==='changes'){const {changes}=await import('./changes.mjs');return changes(dir,values)}
  if(action==='resolve'||action==='resolve-check'){
   return console.log(runPy('interchange.py',[action==='resolve'?'export':'verify',dir,...(values.clean?['--clean']:[])]).trim())
