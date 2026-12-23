@@ -5,6 +5,8 @@ import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {pipeline} from 'node:stream/promises';
 import {scripts} from './python.mjs';
+import {providers} from './ai.mjs';
+import {suggest} from './suggest.mjs';
 import {parseEdit} from './edit.mjs';
 
 const root=path.dirname(scripts);
@@ -61,7 +63,30 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
   try{add(dir)}catch{console.warn('Unavailable film:',dir)}
  }
  if(entries.length)save();
+ const proposals=new Map();
+ let thinking=false;
+ async function propose(r){
+  const item=films.get(r.id);
+  if(!item)throw Error('請先選擇影片');
+  if(thinking||[...jobs.values()].some(j=>j.state==='running'))throw Error('請等候上一個工作完成');
+  thinking=true;
+  try{
+   const tl=read(item.dir+'/output/timeline.json');
+   const {request,...result}=await suggest(tl,r);
+   if(!request)return result;
+   const key=randomUUID();
+   if(proposals.size>=12)proposals.delete(proposals.keys().next().value);
+   proposals.set(key,{...request,id:r.id});
+   return {...result,key};
+  }finally{thinking=false}
+ }
  function launch(request){
+  if(thinking)throw Error('導演正在工作');
+  if(request.action==='apply'){
+   const saved=proposals.get(request.key);
+   if(!saved||saved.id!==request.id)throw Error('提案已失效，請重新產生');
+   proposals.delete(request.key);request=saved;
+  }else if(!['new','resolve','edit'].includes(request.action))throw Error('未知的動作');
   if([...jobs.values()].some(j=>j.state==='running'))throw Error('已有一部影片正在處理');
   const item=films.get(request.id);
   const fresh=request.action==='new';
@@ -113,14 +138,16 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
      if(head.toString('ascii',4,8)!=='ftyp')throw Error('需要 MP4 影片');
      const key=randomUUID();uploads.set(key,folder);return json({upload:key});
     }
-    if(kind==='job'){
+    if(kind==='job'||kind==='propose'){
      let body='';for await(const part of req){body+=part;if(body.length>24000)throw Error('指令過長')}
+     if(kind==='propose')return json(await propose(JSON.parse(body)));
      return json({job:launch(JSON.parse(body))});
     }
    }else if(['GET','HEAD'].includes(req.method)){
     if(['/', '/app.js','/style.css'].includes(pathname))return stream(req,res,root+'/studio'+(pathname==='/'?'/index.html':pathname));
     if(pathname==='/brand.woff2')return stream(req,res,root+'/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2');
-    if(kind==='films')return json([...films].map(([id,{data:d}])=>({id,name:d.name,style:d.style,seconds:d.duration/d.fps,draft:d.draft})));
+    if(kind==='providers')return json(providers());
+   if(kind==='films')return json([...films].map(([id,{data:d}])=>({id,name:d.name,style:d.style,seconds:d.duration/d.fps,draft:d.draft})));
     if(kind==='job'&&jobs.has(id))return json(jobs.get(id));
     if(kind==='download'&&downloads.has(id))return stream(req,res,downloads.get(id),true);
     if(kind==='film'&&films.has(id)){

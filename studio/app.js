@@ -180,3 +180,61 @@ $('uploadForm').onsubmit=async e=>{
  catch(e){notify(e.message,true)}
 };
 library().catch(e=>notify(e.message,true));
+
+let options=[],proposalKey,thinking=false;
+function line(parent,tag,text,cls){
+ const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;
+}
+function resetProposal(){
+ proposalKey=null;$('apply').hidden=true;$('proposal').replaceChildren();
+ const provider=options.find(v=>v.id===$('provider').value);
+ $('privacy').textContent=(provider?.id==='template'?'離線規則只辨識明確的秒數、轉場和文案。':'僅在本機推理。先核對建議，再決定是否另存。')+' 目前選取第 '+(selected+1)+' 鏡。';
+}
+function showProposal(data){
+ const box=$('proposal');
+ box.replaceChildren();
+ line(box,'strong',data.summary);
+ if(data.note)line(box,'p',data.note);
+ for(const s of data.shots){
+  const row=line(box,'article','');
+  line(row,'span',pad(s.number));
+  const title=line(row,'div',s.headline);
+  if(s.caption)line(title,'small','字幕　'+s.caption);
+  if(s.narration)line(title,'small','旁白　'+s.narration);
+  if(s.note)line(title,'small',s.note);
+  line(row,'small',s.seconds+' s  ·  '+s.transition);
+ }
+ if(data.stats)line(box,'p',data.stats.model+'  /  '+data.stats.device+'  /  '+(data.stats.ms/1000).toFixed(1)+' 秒');
+ proposalKey=data.key;$('apply').hidden=!proposalKey;
+}
+$('direct').onclick=async()=>{
+ if(!film)return $('newFilm').showModal();
+ if(pending||thinking)return notify('請等候目前工作完成。');
+ video.pause();
+ try{
+  options=await api('/providers');
+  const old=$('provider').value;$('provider').replaceChildren();
+  for(const p of options){
+   const o=new Option(p.name+(p.ready?'':'（未安裝）'),p.id);o.disabled=!p.ready;$('provider').add(o);
+  }
+  $('provider').value=options.find(p=>p.id===old&&p.ready)?.id||options.find(p=>p.ready).id;
+  $('brief').value=$('prompt').value;resetProposal();$('director').showModal();
+ }catch(e){notify(e.message,true)}
+};
+for(const k of ['brief','task','provider'])$(k).oninput=resetProposal;
+$('propose').onclick=async()=>{
+ if(pending||thinking)return;
+ resetProposal();
+ const r={id:current,index:selected,prompt:$('brief').value,provider:$('provider').value,task:$('task').value};
+ thinking=true;
+ const lock=state=>{for(const id of ['brief','propose','provider','task'])$(id).disabled=state};
+ lock(true);$('propose').textContent='正在本機分析…';
+ try{showProposal(await api('/propose',r))}
+ catch(e){line($('proposal'),'p',e.message,'error')}
+ finally{lock(false);$('propose').textContent='產生提案';thinking=false}
+};
+$('apply').onclick=()=>{
+ if(!proposalKey||thinking||pending)return;
+ $('director').close();
+ job({id:current,action:'apply',key:proposalKey});
+};

@@ -1,6 +1,6 @@
 # Afterbuild
 
-**You build it. We film it.** · V1.0.0
+**You build it. We film it.** · V1.1.0
 
 把能操作的軟體做成宣傳短片。從專案目錄或本機錄影開始，依受眾和產品規劃分鏡，讓瀏覽器操作示範、剪輯、合成音效、產生字幕和審片各自有可檢查的輸出。所有成片留在本機。
 
@@ -142,3 +142,18 @@ node tests/studio-smoke.mjs "$RUN"
 ~~~
 
 本機配音使用 [Piper 超文](https://huggingface.co/rhasspy/piper-voices/blob/main/zh/zh_CN/chaowen/medium/MODEL_CARD)與 [Kathleen](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/kathleen/medium/MODEL_CARD)。語音模型與依賴套件分開下載。使用者自備的配樂與錄影仍須有相應使用權。
+
+## V1.1 本機 AI 引擎
+
+在「AI 導演 → 修改單鏡」選擇本機模型、輸入指令、核對提案，再另存新版本。例如「讓這一鏡多一點呼吸空間，過場也柔和一些」。明確指定的秒數、引號內文案與轉場優先。底部原有的「生成」仍能使用離線規則。模型只回傳受限的剪輯資料，無法執行程式、指定檔案或開啟網址。複雜拍攝可另用 Codex 的 Afterbuild Skill。
+
+選用本機模型時，使用 Python 3.13 安裝一次。下載約 950 MB 的 [Qwen3.5 0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) Q8 與視覺模組，兩個檔案均檢查 SHA-256。若只處理文字，可在第一行加 --text-only。若有離線模型包，將內容解壓至專案根目錄，第一行改加 --verify。已有相容的 llama-server 可用 AFTERBUILD_LLAMA 指定絕對路徑，省略第二行。
+
+~~~bash
+python scripts/install-director.py
+python scripts/install-runtime.py
+~~~
+
+第二行下載固定版本的 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13642)。Windows、Linux 的 x64 電腦有可用的 Vulkan 驅動時可加 --vulkan。預設下載 CPU 版，另提供 Windows/Linux ARM64 和 Apple Silicon 原廠套件。Linux x64 經實測，其他平台尚未實測。模型可跨平台複製，執行檔依平台另裝。自行編譯或缺少相容硬體時仍可用規則模式。請預留至少 2 GB 工作空間及算圖所需容量。
+
+推理程序只在提出需求時啟動，使用隨機的本機連接埠和一次性憑證，結束即釋放。自動模式若無法啟動，嘗試 CPU。選配 Ollama 限同機 11434 已安裝的本機 GGUF 模型，啟動 Ollama 時設 OLLAMA_NO_CLOUD=1，在啟動 Studio 前指定 AFTERBUILD_OLLAMA_MODEL。僅支援文字和結構化輸出。沒有自動下載模型、付費 API 或雲端備援。請使用自己信任的本機服務。小模型可能誤解語意或捏造文字，請先看提案。

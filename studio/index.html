@@ -7,6 +7,7 @@
  <span class="divider"></span>
  <div class="pick"><select aria-label="切換影片" id="library"></select></div>
  <div class="spacer"></div>
+ <button id="direct"><svg viewBox="0 0 24 24"><path d="M9 3q0 9 8 10-8 1-8 9-1-8-8-9 7-1 8-10zM19 1v7m-3-3.5h6"/></svg>AI 導演</button>
  <button id="new"><span class="plus">＋</span>新增影片</button>
  <button id="deliver" class="bright"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>匯出</button>
 </header>
@@ -74,6 +75,16 @@
  <div class="split"><label>操作結果<input id="result"></label><label>結尾<input id="cta"></label></div>
  <button class="bright action">製作 1080p 影片</button>
 </form></dialog>
+<dialog id="director">
+ <div class="heading">AI 導演<span class="spacer"></span><button class="close" aria-label="關閉導演">×</button></div>
+ <div class="split"><label>工作<select id="task"><option value="shot">修改單鏡</option></select></label>
+ <label>本機引擎<select id="provider"></select></label></div>
+ <label id="instructions">創作方向<textarea id="brief" rows="3" maxlength="600" placeholder="讓這一鏡多一點呼吸空間，過場也柔和一些"></textarea></label>
+ <p id="privacy"></p>
+ <button id="propose" class="bright action">產生提案</button>
+ <div id="proposal" aria-live="polite"></div>
+ <button id="apply" class="bright action" hidden>套用並另存新版本</button>
+</dialog>
 <dialog id="exports">
  <div class="heading">匯出影片<span class="spacer"></span><button class="close">×</button></div>
  <a id="saveMP4" download>影片 · MP4 <span>↓</span></a><a id="saveSRT" download>可編輯字幕 · SRT <span>↓</span></a>

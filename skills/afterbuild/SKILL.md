@@ -3,7 +3,7 @@ name: afterbuild
 description: Make a short product promo or launch film from a working app, a local demo or supplied recordings. Plan the story for its audience and brand, record real actions, edit, compose a local score, review and correct the cut. Use for Afterbuild Studio, local voiceover, Git release demos, DaVinci Resolve timelines, app demo videos, 產品宣傳影片、自動拍攝、剪輯、分鏡、轉場、配樂與審片。
 ---
 
-# Afterbuild 1.0
+# Afterbuild 1.1
 
 Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source checkout run `node scripts/afterbuild.mjs` from the repository root. Read [the project format](references/project.md) before writing a brief or shot list.
 
@@ -20,3 +20,5 @@ For a release film, use afterbuild changes EMPTY --repo CHECKOUT --from REF --to
 ## Studio handoff
 
 For interactive editing, run afterbuild studio "$FULL_RUN" --add "$UPDATE_RUN" and provide the printed loopback URL. Each argument is a run containing output/timeline.json and a rendered MP4. For changes, use the printed run inside the release directory. Open a full render when available. A draft requires a full render on the first edit. In the editor pick the shot, keep 單鏡修改, and enter a specific instruction such as 第三幕縮短一秒，換成閃白轉場. Use quoted copy for 標題、字幕、旁白. The local parser recognizes these bounded commands, not arbitrary creative direction. A style change triggers a full render. Compare versions before delivery. Never change the original source application for a promo.
+
+For local AI, use AI 導演 in Studio. Check the proposed shot, time, copy and transition before applying it to a new version. The default local backend uses optional Qwen3.5 0.8B GGUF weights. No cloud fallback. Use the offline rules option for explicit edits or when models are absent.

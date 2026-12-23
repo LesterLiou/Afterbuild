@@ -1,7 +1,7 @@
 import {styleFor} from './styles.mjs';
 
 const digits={'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'半':.5};
-function number(value){
+export function number(value){
  if(value in digits)return digits[value];
  if(value.includes('十')){
   const [a,b]=value.split('十');

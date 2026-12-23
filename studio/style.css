@@ -75,6 +75,18 @@ footer{padding:15px 24px 19px}
 #edit select{color:#cbced2;width:90px}
 #edit .bright{padding:8px 20px}
 #edit .bright span{font-size:17px}
+#direct{color:var(--acid);border:1px solid #505735}
+#director{width:min(620px,96vw);max-height:91dvh;overflow:auto}
+#director .split{grid-template-columns:1fr 1.35fr}
+#director textarea{resize:vertical}
+#director [hidden]{display:none}
+#director p{line-height:1.65}
+#proposal strong{display:block;color:var(--acid);margin-top:18px}
+#proposal article{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+#proposal article span{font:12px monospace;color:var(--acid)}
+#proposal small{display:block;color:#acaeb2;font-size:12px;line-height:1.6}
+#proposal .error{color:#ffb7af}
+@media(max-width:750px){header{padding:0 8px;gap:4px}.identity{font-size:0;gap:0}.divider,#direct svg,.plus{display:none}header button{font-size:12px;padding:8px}.pick{max-width:27vw}.pick select{min-width:0}}
 dialog{background:#1c1d20;border:1px solid #393c40;border-radius:16px;color:inherit;width:min(430px,95vw);padding:26px;box-shadow:0 24px 70px #0008}
 dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
 dialog .heading{margin-bottom:23px;font-size:18px}
