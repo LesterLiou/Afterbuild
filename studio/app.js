@@ -175,20 +175,25 @@ $('uploadForm').onsubmit=async e=>{
  const file=$('recording').files[0];if(!file)return;
  const request={action:'new',style:$('newStyle').value,seconds:$('newSeconds').value};
  for(const k of ['name','description','opening','actionLine','result','cta'])request[k]=$(k).value;
+ const design=e.submitter?.id==='planNew';
  $('newFilm').close();notify('正在讀取本機錄影…',false,true);
- try{const {upload}=await api('/upload',file);await job({...request,upload})}
+ try{
+  const {upload}=await api('/upload',file);
+  if(design){$('notice').hidden=true;await openDirector({upload,brief:request})}
+  else await job({...request,upload});
+ }
  catch(e){notify(e.message,true)}
 };
 library().catch(e=>notify(e.message,true));
 
-let options=[],proposalKey,thinking=false;
+let options=[],proposalKey,thinking=false,imported;
 function line(parent,tag,text,cls){
  const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;
 }
 function resetProposal(){
  proposalKey=null;$('apply').hidden=true;$('proposal').replaceChildren();
  const provider=options.find(v=>v.id===$('provider').value);
- $('privacy').textContent=(provider?.id==='template'?'離線規則只辨識明確的秒數、轉場和文案。':'僅在本機推理。先核對建議，再決定是否另存。')+' 目前選取第 '+(selected+1)+' 鏡。';
+ $('privacy').textContent=(provider?.id==='template'?'離線規則只辨識明確的秒數、轉場和文案。':'僅在本機推理。先核對建議，再決定是否另存。')+(imported?' 新錄影會依簡介分段。':$('task').value==='film'?' 會沿用原始文案和操作片段。':' 目前選取第 '+(selected+1)+' 鏡。');
 }
 function showProposal(data){
  const box=$('proposal');
@@ -207,8 +212,9 @@ function showProposal(data){
  if(data.stats)line(box,'p',data.stats.model+'  /  '+data.stats.device+'  /  '+(data.stats.ms/1000).toFixed(1)+' 秒');
  proposalKey=data.key;$('apply').hidden=!proposalKey;
 }
-$('direct').onclick=async()=>{
- if(!film)return $('newFilm').showModal();
+$('direct').onclick=()=>openDirector(null);
+async function openDirector(input){
+ if(!input&&!film)return $('newFilm').showModal();
  if(pending||thinking)return notify('請等候目前工作完成。');
  video.pause();
  try{
@@ -218,7 +224,11 @@ $('direct').onclick=async()=>{
    const o=new Option(p.name+(p.ready?'':'（未安裝）'),p.id);o.disabled=!p.ready;$('provider').add(o);
   }
   $('provider').value=options.find(p=>p.id===old&&p.ready)?.id||options.find(p=>p.ready).id;
-  $('brief').value=$('prompt').value;resetProposal();$('director').showModal();
+  imported=input;
+  $('task').disabled=!!input;
+  $('task').value=input?'film':'shot';
+  $('brief').value=input?input.brief.description:$('prompt').value;
+  resetProposal();$('director').showModal();
  }catch(e){notify(e.message,true)}
 };
 for(const k of ['brief','task','provider'])$(k).oninput=resetProposal;
@@ -226,12 +236,13 @@ $('propose').onclick=async()=>{
  if(pending||thinking)return;
  resetProposal();
  const r={id:current,index:selected,prompt:$('brief').value,provider:$('provider').value,task:$('task').value};
+ if(imported)Object.assign(r,imported,{task:'design'});
  thinking=true;
  const lock=state=>{for(const id of ['brief','propose','provider','task'])$(id).disabled=state};
  lock(true);$('propose').textContent='正在本機分析…';
  try{showProposal(await api('/propose',r))}
  catch(e){line($('proposal'),'p',e.message,'error')}
- finally{lock(false);$('propose').textContent='產生提案';thinking=false}
+ finally{lock(false);$('task').disabled=!!imported;$('propose').textContent='產生提案';thinking=false}
 };
 $('apply').onclick=()=>{
  if(!proposalKey||thinking||pending)return;

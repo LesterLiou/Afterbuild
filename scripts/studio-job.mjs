@@ -26,14 +26,19 @@ async function work({request:r,base,dest}){
   const done=await create(project,read(project+'/film.json'),{draft:!!r.draft});
   return {dir:path.dirname(path.dirname(done.file))};
  }
- const tl=read(base+'/output/timeline.json');
- const {source,index,full}=adjust(tl,r);
- fs.cpSync(base+'/media',dest+'/media',{recursive:true});
+ const tl=base?read(base+'/output/timeline.json'):null;
+ const {source,index,full}=r.action==='direct'?{source:r.source,index:0,full:true}:adjust(tl,r);
+ if(base)fs.cpSync(base+'/media',dest+'/media',{recursive:true});
+ else{
+  fs.mkdirSync(dest+'/media');
+  fs.copyFileSync(dest+'/recording.mp4',dest+'/media/source.mp4');
+ }
+ if(r.direction)write(dest+'/direction.json',r.direction);
  write(dest+'/film.json',source);
  const film=plan(dest,soundOptions(source,{}));
  score(dest,film);
  const draft=!!r.draft,baseFile=base+'/output/'+(draft?'preview':'promo')+'.mp4';
- const prior=tl.shots[index],next=film.shots[index];
+ const prior=tl?.shots[index],next=film.shots[index];
  let patch=null;
  if(!full&&fs.existsSync(baseFile)){
   const pad=Math.ceil(film.fps*7/30);

@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import {spawn} from 'node:child_process';
+import {execFileSync,spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {pipeline} from 'node:stream/promises';
 import {scripts} from './python.mjs';
 import {providers} from './ai.mjs';
+import {direct,design,inputBrief} from './sequence.mjs';
 import {suggest} from './suggest.mjs';
 import {parseEdit} from './edit.mjs';
 
@@ -67,16 +68,27 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
  let thinking=false;
  async function propose(r){
   const item=films.get(r.id);
-  if(!item)throw Error('請先選擇影片');
+  const input=r.task==='design'?uploads.get(r.upload):null;
+  if(!input&&!item)throw Error('請先選擇影片');
   if(thinking||[...jobs.values()].some(j=>j.state==='running'))throw Error('請等候上一個工作完成');
   thinking=true;
   try{
-   const tl=read(item.dir+'/output/timeline.json');
-   const {request,...result}=await suggest(tl,r);
+   let answer;
+   if(input){
+    const duration=Number(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=duration','-of','csv=p=0',input+'/recording.mp4'],{timeout:15000}));
+    if(!(duration>0&&Number.isFinite(duration)))throw Error('無法讀取錄影長度');
+    answer=await design(inputBrief({...r.brief,description:r.prompt}),r.provider,duration);
+    answer.request.upload=r.upload;
+   }else{
+    const tl=read(item.dir+'/output/timeline.json');
+    if(r.task==='film')answer=await direct(tl,r);
+    else answer=await suggest(tl,r);
+   }
+   const {request,...result}=answer;
    if(!request)return result;
    const key=randomUUID();
    if(proposals.size>=12)proposals.delete(proposals.keys().next().value);
-   proposals.set(key,{...request,id:r.id});
+   proposals.set(key,{...request,id:r.id,direction:result});
    return {...result,key};
   }finally{thinking=false}
  }
@@ -89,9 +101,8 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
   }else if(!['new','resolve','edit'].includes(request.action))throw Error('未知的動作');
   if([...jobs.values()].some(j=>j.state==='running'))throw Error('已有一部影片正在處理');
   const item=films.get(request.id);
-  const fresh=request.action==='new';
+  const fresh=request.action==='new'||(request.action==='direct'&&!!request.upload);
   if(!fresh&&!item)throw Error('請先選擇影片');
-  if(!['new','resolve','edit'].includes(request.action))throw Error('未知的動作');
   if(request.prompt)parseEdit(request.prompt);
   const dest=fresh?uploads.get(request.upload):fs.mkdtempSync(home+'/edit-');
   if(!dest)throw Error('請先匯入 MP4');
@@ -99,7 +110,7 @@ export function serveStudio(entries,port=4173,home=path.join(root,'dist','studio
   const key=randomUUID(),state={state:'running',progress:1};
   jobs.set(key,state);
   const proc=spawn(process.execPath,[scripts+'/studio-job.mjs'],{stdio:['pipe','pipe','pipe']});
-  proc.stdin.end(JSON.stringify({base:item?.dir,request,dest}));
+  proc.stdin.end(JSON.stringify({base:fresh?null:item?.dir,request,dest}));
   let output='',error='';
   proc.stdout.on('data',buf=>{
    output+=buf.toString();
