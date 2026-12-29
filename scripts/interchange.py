@@ -100,9 +100,11 @@ def export(run,clean=False):
         picture.append(item)
         timeline.tracks.markers.append(sc.Marker(name=label,marked_range=ot.TimeRange(ot.RationalTime(s['from'],fps),ot.RationalTime(1,fps)),color=sc.MarkerColor.CYAN))
     audio=json.loads((root/'audio.json').read_text()) if (root/'audio.json').exists() else {}
-    for i,stem in enumerate(['music','sfx','voice'] if audio.get('voice') else ['music','sfx'],1):
+    mastered = (run/'design.json').exists()
+    stems = ['mix'] if mastered else (['music','sfx','voice'] if audio.get('voice') else ['music','sfx'])
+    for i,stem in enumerate(stems,1):
         file=media/(stem.title()+'.wav')
-        ff('-i',root/(stem+'.wav'),'-af','volume=-2.4dB','-ac','2','-ar','48000','-c:a','pcm_s16le',file)
+        ff('-i',root/(stem+'.wav'),'-af','anull' if mastered else 'volume=-2.4dB','-ac','2','-ar','48000','-c:a','pcm_s16le',file)
         with wave.open(str(file)) as w:
             if abs(w.getnframes()-round(frames*48000/fps))>1:raise ValueError('Bad stem length')
         track=sc.Track(name=f'A{i} · {stem.title()}',kind=sc.TrackKind.Audio)

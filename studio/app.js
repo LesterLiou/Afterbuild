@@ -18,7 +18,7 @@ function notify(text,error=false,stay=false){
  if(!stay)noticeTimer=setTimeout(()=>$('notice').hidden=true,error?8500:3600);
 }
 async function api(p,body){
- const response=await fetch(p,body===undefined?{}:{method:'POST',headers:{'x-afterbuild':'studio'},body:body instanceof File?body:JSON.stringify(body)});
+ const response=await fetch(p,body===undefined?{}:{method:'POST',headers:{'x-afterbuild':'studio'},body:body instanceof Blob?body:JSON.stringify(body)});
  const data=await response.json();
  if(!response.ok)throw Error(data.error);
  return data;
@@ -28,11 +28,11 @@ async function library(id,index=0){
  $('library').replaceChildren();
  const seen=new Map();
  for(const item of items){
-  const name=item.name+'  /  '+capitalize(item.style)+'  ·  '+Number(item.seconds.toFixed(2))+'s'+(item.draft?'  預覽':'')+(item.version?' · '+item.version:'');
+  const name=item.name+(item.custom?'':'  /  '+capitalize(item.style))+'  ·  '+Number(item.seconds.toFixed(2))+'s'+(item.draft?'  預覽':'')+(item.version?' · '+item.version:'');
   seen.set(name,(seen.get(name)||0)+1);
   $('library').add(new Option(name+(seen.get(name)>1?'  v'+seen.get(name):''),item.id));
  }
- if(items.length)await openFilm(id||items[0].id,index);
+ if(items.length)await openFilm(items.some(item=>item.id===id)?id:items[0].id,index);
  else $('newFilm').showModal();
 }
 function waveform(){
@@ -40,7 +40,7 @@ function waveform(){
  const c=$('wave'),rect=c.getBoundingClientRect();
  c.width=rect.width*2;c.height=rect.height*2;
  const ctx=c.getContext('2d'),step=c.width/film.peaks.length;
- ctx.fillStyle='#73cba6';
+ ctx.fillStyle=film.custom?'#b8a1ef':'#73cba6';
  film.peaks.forEach((peak,i)=>{
   const h=Math.max(2,c.height*peak*.95);
   ctx.fillRect(i*step,(c.height-h)/2,Math.max(1,step*.63),h);
@@ -50,16 +50,20 @@ window.addEventListener('resize',waveform);
 function select(i,seek=true){
  if(!film||i<0||i>=film.shots.length)return;
  selected=i;
+ if(!pending)history.replaceState(null,'','/?film='+encodeURIComponent(current)+'&shot='+(i+1));
  const shot=film.shots[i];
  $('shotNo').textContent=pad(i+1);
  $('headline').value=shot.headline;$('seconds').value=Number((shot.frames/film.fps).toFixed(3));
  $('transition').value=shot.transition;$('caption').value=shot.caption;
  $('narration').value=shot.narration??'';
+ showLayers(shot);
  Array.from($('shots').children).forEach((el,j)=>el.classList.toggle('active',j===i));
  if(seek){video.pause();video.currentTime=(shot.from+Math.round(.54*shot.frames))/film.fps}
 }
 async function openFilm(id,index=0){
  video.pause();current=id;film=await api('/film/'+id);
+ if(!Number.isInteger(index)||!film.shots[index])index=0;
+ setupDesign();
  $('library').value=id;
  $('length').textContent=Number((film.duration/film.fps).toFixed(2))+' s';
  $('format').textContent=film.draft?'540p':'1080p';
@@ -92,7 +96,7 @@ async function openFilm(id,index=0){
  video.src='/film/'+id+'/video';
  $('saveMP4').href='/film/'+id+'/mp4';$('saveSRT').href='/film/'+id+'/srt';
  $('saveSRT').hidden=!film.captions;$('bundle').disabled=film.draft;
- $('generate').textContent=film.draft?'生成正式版 ↗':'生成 ↗';
+ $('generate').textContent=film.custom?'另存新版':film.draft?'生成正式版 ↗':'生成 ↗';
  document.title=film.name+' · Afterbuild Studio';
  select(index,false);
 }
@@ -116,7 +120,7 @@ $('sound').onclick=()=>{video.muted=!video.muted;$('sound').style.opacity=video.
 $('expand').onclick=()=>{if(video.src)video.requestFullscreen()};
 $('next').onclick=$('forward').onclick=()=>select(selected+1);
 $('prev').onclick=$('back').onclick=()=>select(selected-1);
-$('scope').onchange=()=>$('generate').textContent=$('scope').value==='ai'?'看提案 ↗':film?.draft?'生成正式版 ↗':'生成 ↗';
+$('scope').onchange=()=>$('generate').textContent=$('scope').value==='ai'?'看提案 ↗':film?.custom?'另存新版':film?.draft?'生成正式版 ↗':'生成 ↗';
 $('style').onchange=()=>{$('scope').value='all';$('scope').onchange()};
 $('wave').onclick=$('scale').onclick=e=>{
  if(!film)return;
@@ -126,29 +130,39 @@ $('wave').onclick=$('scale').onclick=e=>{
  select(film.shots.findLastIndex(s=>s.from<=at),false);
 };
 document.onkeydown=e=>{
- if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+ if(pending||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
  if(e.code==='Space'){e.preventDefault();$('play').click()}
  if(e.code==='ArrowLeft')select(selected-1);
  if(e.code==='ArrowRight')select(selected+1);
 };
 for(const close of document.querySelectorAll('.close'))close.onclick=()=>close.closest('dialog').close();
 $('new').onclick=()=>$('newFilm').showModal();
-$('deliver').onclick=()=>film?$('exports').showModal():$('newFilm').showModal();
+$('deliver').onclick=()=>drafts()?.size?notify('請先點「另存新版」，再匯出修改後的影片。'):film?$('exports').showModal():$('newFilm').showModal();
 async function job(request){
  if(pending)return;
  pending=true;$('generate').disabled=true;
- const label=request.action==='resolve'?'封裝 Resolve 時間軸':'生成影片';
+ const lock=on=>{
+  for(const el of [document.querySelector('aside'),$('library'),$('monitor'),$('tracks'),document.querySelector('.transport'),$('previewFrame'),$('edit')])el.inert=on;
+ };
+ lock(true);
+ $('direct').disabled=true;$('new').disabled=true;$('deliver').disabled=true;
+ const label=request.action==='resolve'?'封裝 Resolve 時間軸':request.preview?'製作單格預覽':'輸出影片';
  try{
   const {job:key}=await api('/job',request);
   while(true){
    const state=await api('/job/'+key);
    if(state.state==='error')throw Error(state.error);
    if(state.state==='done'){
-    if(state.download){
+    if(state.still){
+     $('still').src=state.still;$('still').hidden=false;$('showVideo').hidden=false;
+     $('notice').hidden=true;
+    }else if(state.download){
      const a=document.createElement('a');a.href=state.download;a.download='Afterbuild.otioz';a.click();
      notify('時間軸已封裝，字幕可另行下載。');
     }else{
+     if(request.changes)edits.delete(current);
      await library(state.id,state.index);
+     history.replaceState(null,'','/?film='+state.id+'&shot='+(state.index+1));
      notify(state.audit|| (state.partial?'單鏡更新完成，原版已保留。':'影片已完成，可從右上角匯出。'));
     }
     return;
@@ -157,7 +171,7 @@ async function job(request){
    await new Promise(r=>setTimeout(r,800));
   }
  }catch(e){notify(e.message,true)}
- finally{pending=false;$('generate').disabled=false}
+ finally{pending=false;lock(false);for(const id of ['generate','new','direct','deliver'])$(id).disabled=false}
 }
 $('bundle').onclick=()=>{$('exports').close();job({id:current,action:'resolve'})};
 $('edit').onsubmit=e=>{
@@ -165,6 +179,10 @@ $('edit').onsubmit=e=>{
  if(!film)return $('newFilm').showModal();
  video.pause();
  if($('scope').value==='ai')return openDirector(null);
+ if(film.custom){
+  try{job(requestDesign())}catch(e){notify(e.message,true)}
+  return;
+ }
  const r={id:current,action:'edit',index:selected,shot:{},prompt:$('prompt').value,full:$('scope').value==='all'};
  const s=film.shots[selected];
  for(const k of ['style','musicStyle','composer','voice'])if($(k).value!==film[k])r[k]=$(k).value;
@@ -186,7 +204,9 @@ $('uploadForm').onsubmit=async e=>{
  }
  catch(e){notify(e.message,true)}
 };
-library().catch(e=>notify(e.message,true));
+initLayers();
+const urlParams=new URLSearchParams(location.search);
+library(urlParams.get('film'),Number(urlParams.get('shot')||1)-1).catch(e=>notify(e.message,true));
 
 let options=[],proposalKey,thinking=false,imported;
 function line(parent,tag,text,cls){
@@ -224,6 +244,7 @@ function showProposal(data){
 }
 $('direct').onclick=()=>openDirector(null);
 async function openDirector(input){
+ if(!input&&film?.custom&&drafts()?.size)return notify('請先另存或撤銷手動修改，再使用 AI 提案。');
  if(!input&&!film)return $('newFilm').showModal();
  if(pending||thinking)return notify('請等候目前工作完成。');
  video.pause();
@@ -235,7 +256,7 @@ async function openDirector(input){
   }
   $('provider').value=options.find(p=>p.id===old&&p.ready)?.id||options.find(p=>p.ready).id;
   imported=input;
-  $('task').disabled=!!input;
+  $('task').disabled=!!input||film?.custom===true;
   $('task').value=input?'film':'shot';
   $('brief').value=input?input.brief.description:$('prompt').value;
   resetProposal();$('director').showModal();
@@ -252,7 +273,7 @@ $('propose').onclick=async()=>{
  lock(true);$('propose').textContent='正在本機分析…';
  try{showProposal(await api('/propose',r))}
  catch(e){line($('proposal'),'p',e.message,'error')}
- finally{lock(false);$('task').disabled=!!imported;$('propose').textContent=$('task').value==='review'?'開始審片':'產生提案';thinking=false}
+ finally{lock(false);$('task').disabled=!!imported||film?.custom===true;$('propose').textContent=$('task').value==='review'?'開始審片':'產生提案';thinking=false}
 };
 $('apply').onclick=()=>{
  if(!proposalKey||thinking||pending)return;

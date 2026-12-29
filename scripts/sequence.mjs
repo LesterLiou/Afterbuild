@@ -1,14 +1,13 @@
 import {record,choice,withModel} from './ai.mjs';
 import {instruction,describe,transitions} from './suggest.mjs';
 import {styles,styleFor} from './styles.mjs';
-import {direction,storyboard} from './init.mjs';
+import {direction,storyboard,sceneLines} from './init.mjs';
 import {number} from './edit.mjs';
 
 const looks=Object.keys(styles);
-const text={type:'string'};
 const fields={style:choice(...looks),music:choice(...looks),pace:choice('brisk','steady','linger'),
  transition:choice(...transitions),frame:choice('wide','original','detail')};
-const rules='你是軟體宣傳片導演。按照客戶的目的選擇風格、音樂、節奏、過場和構圖。科技用 developer，研究用 research，電影用 cinematic，乾淨用 minimal，活潑用 startup，霓虹用 cyberpunk，賽車用 racing。wide 放大整個介面，detail 凸顯細節。沒有要求時保留所有操作。不要加入不存在的功能。';
+const rules='你在剪一段實錄。先找出觀眾需要看清的動作或結果，再決定停留時間。優先採用指定的風格、音樂與轉場。連續操作用 cut，閱讀數據用 steady 或 linger。wide 顯示完整介面，detail 凸顯局部。只用提供的鏡頭，不得新增功能、效益或數據。';
 export function inputBrief(r){
  const b={};
  for(const key of ['name','description','opening','actionLine','result','cta','style']){
@@ -16,7 +15,7 @@ export function inputBrief(r){
   b[key]=r[key]?.trim();
  }
  if(!b.name||b.name.length>30||!Number.isInteger(+r.seconds)||+r.seconds<6||+r.seconds>120)throw Error('請輸入產品名稱和 6 到 120 秒的片長');
- return {...b,seconds:+r.seconds,action:b.actionLine,language:'zh-TW'};
+ return {...b,seconds:+r.seconds,action:b.actionLine,language:['en','zh-TW'].includes(r.language)?r.language:undefined};
 }
 
 function fallback(prompt,style){
@@ -27,7 +26,7 @@ function fallback(prompt,style){
 function settings(a,prompt){
  const mood=direction({tone:prompt.split(/配樂|音樂|soundtrack/i)[0]});
  if(mood.reason!=='neutral default')a.style=mood.style;
- if(/精華|短版|highlight/i.test(prompt))a.scope='highlights';
+ a.scope=/精華|短版|highlight/i.test(prompt)?'highlights':'all';
  if(/放慢|從容|留白|慢一點/.test(prompt))a.pace='linger';
  if(/明快|輕快|加快|快節奏/.test(prompt))a.pace='brisk';
  if(/看清|放大|全畫面/.test(prompt))a.frame='wide';
@@ -82,7 +81,7 @@ export function sequence(tl,a){
   const end=Math.round(extra*sum/total);
   const s=retime(shots[i],floors[j]+end-prev,fps,bpm);
   prev=end;
-  s.transition=!j?'cut':s.layout==='end'?'fade':i===focus?a.transition:a.pace==='brisk'?'cut':styleFor(a.style).transition;
+  s.transition=!j?'cut':i===focus?a.transition:s.transition||'cut';
   s.customTransition=true;
   if(i===focus)layout(s,a.frame);
   return s;
@@ -106,7 +105,9 @@ export async function direct(tl,r){
    a.focus=String(number(match[1]));
    if(!pool.some(s=>s.id===a.focus))throw Error('主鏡頭必須是已有的操作畫面');
   }
-  return sequence(tl,settings(a,prompt));
+  settings(a,prompt);
+  if(!/配樂|音樂|音軌|soundtrack|music/i.test(prompt))a.music=tl.musicStyle||tl.style||'racing';
+  return sequence(tl,a);
  };
  if(r.provider==='template')return build(fallback(prompt,tl.style||'racing'));
  return withModel(r.provider,false,async ask=>build(await ask(rules+' focus 選最能展示需求的鏡頭 id。scope 用 all，只有要求精華版時才用 highlights。',
@@ -114,37 +115,22 @@ export async function direct(tl,r){
 }
 
 export async function design(brief,provider,duration){
- const prompt=instruction(brief.description);
+ const prompt=instruction(brief.description||[brief.action,brief.result].filter(Boolean).join('。'));
+ if(!Number.isFinite(duration)||duration<=0)throw Error('請確認錄影長度');
+ const lines=sceneLines(brief);
  const build=a=>{
   settings(a,prompt);
   const style=brief.style&&brief.style!=='auto'?brief.style:a.style;
-  const line=(explicit,suggested,other)=>explicit||((suggested||'').trim().length<=32&&suggested?.trim())||other;
-  const {film}=storyboard({...brief,style,opening:line(brief.opening,a.hook,brief.name),action:line(brief.action,a.action,'操作示範'),
-   result:line(brief.result,a.result,'成果預覽'),cta:line(brief.cta,a.cta,brief.name)},duration);
-  const [start,action,result,end]=film.shots;
-  const count=brief.seconds<8||brief.action&&brief.result?2:({one:1,two:2,three:3}[a.scenes]||2);
-  const steps=count===3?[action,{...action,headline:[line('',a.detail,brief.name)]},result]:count===1?[result]:[action,result];
-  const total=brief.seconds*film.fps;
-  const intro=Math.round(film.fps*Math.min(brief.seconds*.23,a.pace==='brisk'?1.45:a.pace==='linger'?2.9:2.25));
-  const outro=Math.round(film.fps*Math.min(brief.seconds*.25,2.25));
-  const available=total-intro-outro;
-  const rate=Math.min(1,(duration-.08)*film.fps/available);
-  if(rate<.35)throw Error('請選擇更長的錄影或縮短片長');
-  const beats=n=>n*film.bpm/(film.fps*60);
-  start.beats=beats(intro);end.beats=beats(outro);
-  end.transition='fade';end.customTransition=true;
-  let pos=0;
-  steps.forEach((s,i)=>{
-   const until=i===steps.length-1?available:Math.round(available*(i+1)/steps.length*(a.pace==='brisk'?.83:.94));
-   Object.assign(s,{offset:pos*rate/film.fps,rate,beats:beats(until-pos),transition:i===0?a.transition:'cut',customTransition:true});
-   if(i===steps.length-1&&a.frame==='detail'&&s.headline[0].length<13)s.layout='detail';
-   pos=until;
-  });
-  film.shots=[start,...steps,end];
-  film.musicStyle=a.music;
-  return proposal(film,'依簡介和片長分段，請確認文案符合實錄內容。',film.shots.map(s=>s.media?'錄影 '+s.offset.toFixed(2)+' s · '+s.layout:'字卡'));
+  const {film}=storyboard({...brief,style},duration,a);
+  film.musicStyle=brief.musicStyle||a.music;
+  const note=lines.length?'依照簡介分段，請核對每個動作出現的時間。':'簡介中沒有具體操作，畫面保留原始錄影。';
+  return proposal(film,note,film.shots.map(s=>s.media?'錄影 '+s.offset.toFixed(2)+' s · '+s.layout:'字卡'));
  };
- if(provider==='template')return build(fallback(prompt,'minimal'));
- return withModel(provider,false,async ask=>build(await ask(rules+' 根據簡介寫繁體中文短片。scenes 是操作分段數。hook 提出問題，action 描述操作，detail 說明細節，result 展示結果，cta 邀請試用。每句不超過十二字，不能添加數據、價格或新功能。',
-   JSON.stringify({產品:brief.name,簡介:prompt,操作:brief.action,結果:brief.result,片長:brief.seconds}),record({...fields,scenes:choice('one','two','three'),hook:text,action:text,detail:text,result:text,cta:text}))));
+ if(provider==='template')return build(fallback(prompt,brief.style&&brief.style!=='auto'?brief.style:'minimal'));
+ // Choose from evidence, not a mandatory hook and marketing sign-off. Freeform
+ // generated text cannot replace an author's titles, measurements or names.
+ const options=lines.map((line,i)=>({id:String(i+1),line}));
+ const spec=options.length?{...fields,focus:choice(...options.map(x=>x.id))}:fields;
+ return withModel(provider,false,async ask=>build(await ask(rules+' 從簡介中的操作選一個需要停留較久的 id，填入 focus。保留原文和先後順序。',
+   JSON.stringify({產品:brief.name,簡介:prompt,操作:options,片長:brief.seconds}),record(spec))));
 }

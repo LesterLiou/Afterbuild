@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "afterbuild",
+  "version": "1.4.0",
+  "description": "Find local Afterbuild films, inspect individual layers and save a revised shot as a separate cut.",
+  "author": {"name": "Afterbuild"},
+  "repository": "https://github.com/LesterLiou/Afterbuild",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Afterbuild",
+        "shortDescription": "在 Studio 裡修改指定鏡頭，另存新版本",
+        "longDescription": "連到這台電腦的 Afterbuild Studio。查看分鏡和圖層、調整標題或剪點，再開啟修改後的鏡頭核對畫面。原片會保留。",
+        "developerName": "Afterbuild",
+        "category": "Creativity",
+        "capabilities": ["Read", "Write"],
+        "logo": "./assets/afterbuild.svg",
+        "composerIcon": "./assets/afterbuild.svg",
+        "defaultPrompt": [
+          "列出我在 Afterbuild Studio 的影片，標出哪些可以編輯圖層。",
+          "開啟我指定的影片，列出第三鏡能調整的文字和圖片。",
+          "檢查這支片的標題和字幕，挑出沒有說明實際內容的句子，先給我建議。"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "afterbuild": {
+      "command": "bash",
+      "args": ["${PLUGIN_ROOT}/bin/serve.sh"]
+    }
+  }
+}

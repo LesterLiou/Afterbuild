@@ -3,7 +3,7 @@ name: afterbuild
 description: Make a short product promo or launch film from a working app, a local demo or supplied recordings. Plan the story for its audience and brand, record real actions, edit, compose a local score, review and correct the cut. Use for Afterbuild Studio, local voiceover, Git release demos, DaVinci Resolve timelines, app demo videos, 產品宣傳影片、自動拍攝、剪輯、分鏡、轉場、配樂與審片。
 ---
 
-# Afterbuild 1.3
+# Afterbuild 1.4
 
 Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source checkout run `node scripts/afterbuild.mjs` from the repository root. Read [the project format](references/project.md) before writing a brief or shot list.
 
@@ -16,6 +16,14 @@ Resolve the installed Afterbuild CLI with `afterbuild --version`. In a source ch
 When requested, use afterbuild resolve RUN on a full render. Deliver Afterbuild.otioz with captions.srt as a separate file. Use --clean to replace demo shots with uncropped clean takes only after checking privacy. Explain that motion graphics are rendered into the composed version. Distinguish OTIO verification from a real Resolve import. Use resolve-status before any optional Studio API import, require an explicitly selected open project, and never buy or activate Studio.
 
 For a release film, use afterbuild changes EMPTY --repo CHECKOUT --from REF --to REF. Inspect changes.json and verify one visible change. In another empty directory run it with --recipe for matched before/after demos. Prefer a static folder or a verified local URL. Check commands before --launch. Keep README snippets and GIFs local until publication is explicitly authorized.
+
+## Editable films and the local plugin
+
+If the user names a film already in Studio, look it up with the Afterbuild plugin before creating a new project. Read the shot and its layers. Link to the selected shot or submit only the requested changes, wait for the job and inspect the saved version. The local plugin uses Studio on port 4173. If the plugin isn't loaded, the CLI and the local web editor work independently.
+
+For custom compositions, use the [layer format](references/layers.md). Bind the actual visible copy, pictures, color and position to the shot. Preserve the original file and editable source. Inspect the renderer and any imports before registering local code. Open the returned Studio link, render an edited preview and verify the original stays available. A rendered MP4 alone cannot supply the original layers.
+
+Start with visible actions and results. Keep the author's language, exact numbers and names. Use a recording for the opening when that gives the viewer context. Skip stock slogans, decorative charts, simulated results and automatic calls to action. A film can end when the important action finishes. Follow the user's choice of style without imposing another project's identity.
 
 ## Studio handoff
 

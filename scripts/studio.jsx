@@ -23,7 +23,7 @@ function Stripes({color,n=3}){
  return <div style={{display:'flex',gap:6,transform:'skew(-24deg)'}}>{Array.from({length:n},(_,i)=><div key={i} style={{width:13,height:25,opacity:.24+.76*(i+1)/n,background:color}}/>)}</div>
 }
 function Frame({film,s,c}){
- return <><div style={pos(90,68)}><Logo film={film} w={190}/></div>
+ return <>{(film.logo||s.headline.join(' ')!==film.name)&&<div style={pos(90,68)}><Logo film={film} w={190}/></div>}
   <div style={{...pos(0,72,1820),...micro,display:'flex',justifyContent:'flex-end',alignItems:'center',gap:27}}>{s.tag}<Stripes color={c}/></div>
   </>;
 }
@@ -56,7 +56,7 @@ function Flow({c,t}){
  })}</svg>
 }
 function Title({s,film,t,c,p}){
- const size=s.size||190;
+ const size=s.size||Math.min(190,...s.headline.map(line=>fit(line,1160)));
  return <>
  <AbsoluteFill style={{...grid,maskImage:'linear-gradient(90deg,#0001,#000)'}}/>
  <AbsoluteFill style={{background:'radial-gradient(ellipse at 85% 55%,'+c+'27,transparent 52%)'}}/>
@@ -65,10 +65,11 @@ function Title({s,film,t,c,p}){
  <div style={{transform:'translateX('+(p*24)+'px)'}}>
  {s.headline.map((line,i)=><Words key={i} t={t} x={90} y={477-size*(s.headline.length-1)*.44+i*size*.9} text={line} size={size} delay={i*.22} c={i===0?paper:c}/>)}
  </div>
- <div style={{...pos(100,s.art==="traces"?840:935),...micro,display:'flex',alignItems:'center',gap:22}}><div style={{width:86*ease(t*3),height:4,background:c}}/>{s.label}</div>
+ {s.label&&s.label!==film.name&&<div style={{...pos(100,s.art==="traces"?840:935),...micro,display:'flex',alignItems:'center',gap:22}}><div style={{width:86*ease(t*3),height:4,background:c}}/>{s.label}</div>}
  <Frame film={film} s={s} c={c}/>
  </>
 }
+const fit=(line,width)=>Math.floor(width/[...line].reduce((n,ch)=>n+(/[^\x00-\xff]/.test(ch)?1.04:.57),0));
 function Window({s,p,t,c,x,y,w,h,transform,border=true}){
  const {fps}=useVideoConfig();
  const {scale,sx,sy}=crop(s,p,w,h);
@@ -100,22 +101,25 @@ function Split({film,s,t,p,c}){
 function Demo({film,s,t,p,c}){
  const a=ease(t/.48);
  const detail=s.layout==='detail';
+ const title=s.headline.join(' ');
+ const label=s.label!==film.name?s.label:'';
+ const placeholder=s.headline.length===1&&title===s.placeholder;
  const {w,h}=viewport(s,film.style);
  if(detail) return <>
   <AbsoluteFill style={{...grid,opacity:.54}}/>
   <div style={{...pos(0,0,1920,1080),background:'radial-gradient(ellipse at 78% 42%,'+c+'21,transparent 60%)'}}/>
   <div style={{...pos(0,0,1920,1080),background:c,clipPath:'polygon(88% 0,100% 0,100% 100%,72% 100%)',opacity:.16}}/>
   <Frame {...{film,s,c}}/>
-  <div style={{...pos(93,300),...micro,color:c,display:'flex',alignItems:'center',gap:15}}><div style={{height:4,width:50,background:c}}/>{s.label}</div>
-  {(s.headline.length>1?s.headline:s.headline[0].split(' ')).map((word,i,words)=><Words key={i} x={84} y={370+i*(words.length>2?125:160)} text={word} c={i===words.length-1?c:paper} size={s.size||Math.min(175,Math.floor(1110/word.length),words.length>2?130:190)} t={t} delay={i*.082}/>)}
+  {label&&<div style={{...pos(93,300),...micro,color:c,display:'flex',alignItems:'center',gap:15}}><div style={{height:4,width:50,background:c}}/>{label}</div>}
+  {!placeholder&&(s.headline.length>1?s.headline:s.headline[0].split(' ')).map((word,i,words)=><Words key={i} x={84} y={370+i*(words.length>2?125:160)} text={word} c={i===words.length-1?c:paper} size={s.size||Math.min(175,fit(word,640),words.length>2?130:190)} t={t} delay={i*.082}/>)}
   <Window {...{s,p,t,c}} x={1270-w/2} y={540-h/2} w={w} h={h} transform={'perspective(3500px) rotateY('+(-5+4*p)+'deg) translateX('+(85*(1-a))+'px)'}/>
  </>;
  return <>
  <AbsoluteFill style={{background:'radial-gradient(ellipse at 57% 70%,#2b3444 0%,#10141c 55%,#080a0f 95%)'}}/>
  <AbsoluteFill style={{...grid,opacity:.44}}/>
  <div style={{...pos(0,0,1920,1080),clipPath:'polygon(83% 0,85% 0,60% 100%,58% 100%)',background:c,opacity:.15}}/>
- <Words text={s.headline[0]} x={125} y={64} t={t} size={117} c={paper}/>
- <div style={{...pos(0,119,1787),...micro,display:'flex',gap:23,alignItems:'center',justifyContent:'flex-end'}}><Stripes color={c}/>{s.label}</div>
+ {!placeholder&&<Words text={title} x={125} y={64} t={t} size={Math.min(117,fit(title,label?1170:1520))} c={paper}/>}
+ <div style={{...pos(0,119,1787),...micro,display:'flex',gap:23,alignItems:'center',justifyContent:'flex-end'}}><Stripes color={c}/>{label}</div>
  <Window {...{s,p,t,c}} x={960-w/2} y={556-h/2} w={w} h={h} transform={'translateY('+(80*(1-a))+'px) scale('+(1-.047*(1-a)+.024*p)+')'}/>
  <div style={{...pos(132,961),...micro,color:'#cfd4de'}}>{s.tag}</div>
  <div style={pos(1620,958)}><Logo film={film} w={169}/></div>
@@ -128,7 +132,7 @@ function Outro({s,t,p,film,c}){
  <AbsoluteFill style={{...grid,opacity:.46,maskImage:'linear-gradient(100deg,black,#0001,black)'}}/>
  {[-1,1].map(j=><div key={j} style={{...pos(950+j*(820+150*p),-100,26,1380),transform:'skew(-19deg)',background:c,boxShadow:'45px 0 '+c+'80,90px 0 '+c+'40'}}/>)}
  <div style={{...pos(465,345,990),transform:'translateX('+(-200*(1-a))+'px) scale('+(1+.035*p)+')',clipPath:'inset(0 '+((1-a)*100)+'% 0 0)'}}><Logo film={film} w={990}/></div>
- <div style={{...pos(0,601,1920),fontFamily:display,fontWeight:700,fontSize:78,textAlign:'center',opacity:ease((t-.45)/.38),transform:'translateY('+(38*(1-ease((t-.45)/.38)))+'px)'}}>{s.headline[0]}</div>
+ {(film.logo||s.headline[0]!==film.name)&&<div style={{...pos(0,601,1920),fontFamily:display,fontWeight:700,fontSize:Math.min(78,fit(s.headline[0],1600)),textAlign:'center',opacity:ease((t-.45)/.38),transform:'translateY('+(38*(1-ease((t-.45)/.38)))+'px)'}}>{s.headline[0]}</div>}
  <div style={{...pos(0,858,1920),...micro,letterSpacing:5,textAlign:'center',opacity:ease((t-.8)/.4)}}>{s.label}</div></>;
 }
 function Shot({film,s}){
