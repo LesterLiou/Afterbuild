@@ -100,7 +100,9 @@ node scripts/afterbuild.mjs --help
 pnpm test
 ```
 
-Linux 可執行 `bash scripts/install-local.sh` 建立本機命令及 Codex Skill 的符號連結，保留既有同名安裝。環境變數 `AFTERBUILD_CHROME`、`AFTERBUILD_PYTHON` 和 `AFTERBUILD_JOBS` 分別指定瀏覽器、Python 與並行數。工作站須讓 `~/.local/bin` 位於 PATH。重新開啟 Codex 工作階段可更新 Skill 列表。
+Linux 可執行 `bash scripts/install-local.sh` 建立本機命令及 Codex Skill 的符號連結，保留其他同名安裝。若舊版指令出現 `/usr/bin/env: ‘node’: No such file or directory`，在同一份專案重跑安裝腳本即可更新啟動器。`afterbuild` 和 `bash scripts/launch-studio.sh` 會先用 PATH 內的 Node.js，找不到時再找本機 Codex 或 ChatGPT 隨附的 Node.js。這只影響 Afterbuild。
+
+環境變數 `AFTERBUILD_CHROME`、`AFTERBUILD_PYTHON` 和 `AFTERBUILD_JOBS` 分別指定瀏覽器、Python 與並行數。工作站須讓 `~/.local/bin` 位於 PATH。重新開啟 Codex 工作階段可更新 Skill 列表。
 
 ## 驗證
 

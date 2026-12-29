@@ -16,7 +16,13 @@ link_afterbuild() {
     fi
     ln -sT "$source" "$destination"
 }
-test -x "$root/scripts/afterbuild.mjs" || chmod +x "$root/scripts/afterbuild.mjs"
-link_afterbuild "$root/scripts/afterbuild.mjs" "$bin/afterbuild"
+launcher="$root/scripts/afterbuild"
+test -x "$launcher" || chmod +x "$launcher"
+# Only migrate the old direct CLI link if it belongs to this checkout.
+if [[ -L "$bin/afterbuild" && "$(readlink -f "$bin/afterbuild")" == "$root/scripts/afterbuild.mjs" ]]; then
+    "$launcher" --version >/dev/null
+    ln -sfnT "$launcher" "$bin/afterbuild"
+fi
+link_afterbuild "$launcher" "$bin/afterbuild"
 link_afterbuild "$root/skills/afterbuild" "$skills/afterbuild"
 "$bin/afterbuild" --version

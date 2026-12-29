@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {python,scripts,runPy} from './python.mjs';
 import {spawnSync} from 'node:child_process';
+import {once} from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
@@ -42,7 +43,21 @@ async function main(){
  ].join('\n'));
  if(action==='studio'){
   const {serveStudio}=await import('./studio.mjs');
-  return serveStudio([project,...(values.add||[])].filter(Boolean),Number(values.port||4173));
+  const entries=[project,...(values.add||[])].filter(Boolean),port=Number(values.port||4173);
+  const server=serveStudio(entries,port);
+  try{
+   await once(server,'listening');
+  }catch(error){
+   // A desktop launch may already be serving this editor. Don't swallow other port conflicts.
+   if(error.code!=='EADDRINUSE'||entries.length)throw error;
+   const url='http://127.0.0.1:'+port;
+   const running=await fetch(url,{headers:{Range:'bytes=0-255'},redirect:'error',signal:AbortSignal.timeout(1500)})
+    .then(async res=>res.status===206&&(await res.text()).includes('<title>Afterbuild Studio</title>'))
+    .catch(()=>false);
+   if(!running)throw error;
+   console.log('Afterbuild Studio already running at '+url);
+  }
+  return;
  }
  if(action==='resolve-status')return console.log(runPy('resolve.py',['status']).trim());
  if(action==='styles')return Object.keys(styles).forEach(s=>console.log(s.padEnd(13),styleFor(s).music));

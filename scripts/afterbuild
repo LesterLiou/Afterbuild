@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Linux entry point. A terminal may not inherit the PATH of the Codex app.
+set -eu
+launcher=$(readlink -f -- "$0")
+runtime=$(type -P node || true)
+if [[ -z "$runtime" ]]; then
+    for candidate in \
+        "$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node" \
+        /usr/lib/chatgpt/resources/node; do
+        if [[ -f "$candidate" && -x "$candidate" ]]; then
+            runtime=$candidate
+            break
+        fi
+    done
+fi
+if [[ -z "$runtime" ]]; then
+    echo 'Afterbuild needs Node.js. Install Node.js 24 and put node on PATH.' >&2
+    exit 127
+fi
+exec "$runtime" "${launcher%/*}/afterbuild.mjs" "$@"
