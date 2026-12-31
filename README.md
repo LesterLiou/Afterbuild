@@ -7,11 +7,12 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
-  <a href="docs/images/orbit.gif">Demo GIF</a> ·
   <a href="docs/guide.zh-TW.md">繁體中文</a>
 </p>
 
-![Afterbuild Studio with the third shot of the Orbit demo selected, its title and duration on the left, and the storyboard and audio waveform below.](docs/images/studio.png)
+<p align="center">
+  <img src="docs/images/orbit.gif" width="640" alt="Eight-second Orbit demo showing one click changing the palette from Blue hour to Sunset.">
+</p>
 
 ## Quick start
 
@@ -42,7 +43,9 @@ pnpm afterbuild demo orbit ./dist/orbit-demo
 pnpm studio ./dist/orbit-demo/output/startup/run-*
 ```
 
-Afterbuild clicks **Next palette** in the [sample app](examples/orbit/) and checks that **Sunset** appears in the video. Select shot 3 to see the frame above.
+Afterbuild clicks **Next palette** in the [sample app](examples/orbit/) and checks that **Sunset** appears in the video. Select shot 3 in Studio to edit the result.
+
+![Afterbuild Studio with the third shot of the Orbit demo selected, its title and duration on the left, and the storyboard and audio waveform below.](docs/images/studio.png)
 
 </details>
 
